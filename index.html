@@ -103,8 +103,8 @@
     <div class="card" id="resCard"></div>
     <div class="whatsapp" id="ctaBox">
       <b>¿Y después?</b> Este expediente lleva semanas de correos, llamadas a la DOM y planillas Excel que se desactualizan. Estamos construyendo el sistema que registra todos tus expedientes en un solo pipeline y <b>te avisa automáticamente</b> (WhatsApp o correo) cuando una ventana legal se cierra: vencimiento de admisibilidad, pronunciamiento, silencio administrativo y reclamación.
-      <br><button class="btn" id="ctaBtn">Quiero que me avisen de mi expediente →</button>
-      <div class="hint">Sin costo por la lista de espera. Solo arquitectos y gestores que tramitan habitualmente.</div>
+      <br><a class="btn" id="ctaBtn" href="#" target="_blank" rel="noopener">Quiero que me avisen de mi expediente →</a>
+      <div class="hint">Sin costo por la lista de espera. Solo arquitectos y gestores que tramitan habitualmente. ¿No funciona el botón? Escríbenos directo a <a id="ctaDirecto" href="#">WhatsApp +56 9 7501 6114</a>.</div>
     </div>
   </div>
 </section>
@@ -213,19 +213,26 @@ function calcular(){
     </div>`;
   document.getElementById("resCard").innerHTML=html;
   document.getElementById("resultado").style.display="block";
+  refrescarCTA();
   document.getElementById("resultado").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function usarEjemplo(){ document.getElementById("ingreso").value=new Date().toISOString().slice(0,10); calcular(); }
 document.getElementById("calcBtn").addEventListener("click",calcular);
 document.getElementById("ingreso").addEventListener("keydown",e=>{if(e.key==="Enter")calcular();});
-document.getElementById("ctaBtn").addEventListener("click",()=>{
+/* CTA: enlaces reales con href de wa.me (no window.open — los bloqueadores de popup los frenan).
+   La URL se construye al calcular y queda fija en el href del <a>; el click es navegación nativa. */
+function ctaURL(){
   const t=document.getElementById("tipo").value, f=document.getElementById("ingreso").value;
   const msg=`Hola! Vi la calculadora de plazos de la Ley 21.826 y quiero que me avisen automáticamente de mi expediente (${PARAMS[t]?PARAMS[t].label:t}, ingresado ${f||"por confirmar"}).`;
-  const url=WHATSAPP
-    ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`
-    : `mailto:?subject=${encodeURIComponent("Lista de espera: alertas de plazos DOM")}&body=${encodeURIComponent(msg)}`;
-  window.open(url,"_blank");
-});
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+}
+function refrescarCTA(){
+  const url=ctaURL();
+  document.getElementById("ctaBtn").href=url;
+  document.getElementById("ctaDirecto").href=url;
+}
+// al partir: href por defecto (sin fecha); tras cada cálculo: con los datos del expediente
+refrescarCTA();
 </script>
 </body>
 </html>
