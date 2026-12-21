@@ -1,0 +1,22 @@
+Verificación local — PR de cierre y simplificación v1 (release/v1-captacion)
+Fecha: 2026-12-21T20:21Z
+
+$ node tests/fechas.test.js
+  ✓ caso issue #3: +5 d.h. desde vie 8-oct-2027 = 2027-10-18 (salta lun 11 feriado, mar 12 hábil)
+
+53 passed, 0 failed
+
+$ node tests/flujo.test.js
+  ✓ (j/N22) la fecha relativa produce el resultado de proyección
+
+82 passed, 0 failed
+
+$ CI: grep id=ctaBtn + ausencia Ley 21.243
+OK: id="ctaBtn" presente
+OK: sin Ley 21.243
+
+Alerta visibles fuera de <details> (Chrome 375px):
+- base 25 d.h. 2026-07-01: antes 6 / después 0 (n=6 dentro de details); tarjeta 1654px -> 670px; texto visible 2226 -> 947
+- rico revisor+Chillán+inhábil 2026-08-01: antes 9 / después 0 (n=9 dentro); tarjeta 1288px -> 499px; texto 2892 -> 1071
+
+Capturas: .evidencias/despues_cierre_movil_375.png, despues_cierre_movil_375_notas_abiertas.png, despues_cierre_escritorio.png
