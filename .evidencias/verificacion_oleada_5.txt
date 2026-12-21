@@ -1,0 +1,90 @@
+Verificación funcional Oleada 5 (transparencia/producto) — Calculadora Ley 21.826
+Fecha: 2026-12-21 · Rama: fix/oleada-5-transparencia (base a18dedb, oleadas 1-4)
+Navegador: Chromium headless (file:///home/ubuntu/radar-negocios/calculadora-ley21826/index.html)
+
+=== Tests del motor ===
+node tests/fechas.test.js
+53 passed, 0 failed
+
+=== Simulación CI (.github/workflows/ci.yml) ===
+OK   Tests del motor de días hábiles (Ley 21.826)
+OK   Verificar contenido crítico del HTML
+OK   Verificar correcciones oleada jurídica (C1-C6)
+OK   Verificar oleada de feriados (C7-C10)
+OK   Verificar oleada técnica/producto (M1-M9, m1-m4)
+OK   Verificar oleada 4 jurídica (C2, C4, M2, M3, M4, M10, N1-N3)
+OK   Verificar oleada 5 transparencia/producto (M7, M8, N7, N9, N11-N14)
+7 pasos OK, 0 fallidos
+
+=== N7: marca de simulación en resultados ===
+tipo=25, ingreso=2026-07-01
+res-head: 'Resultado (simulación basada en las fechas que ingresaste — no refleja el estado real del expediente ante la DOM) · Expediente: Permiso de construcción general · ingresado el miércoles 01 de julio de 2026'
+Fechas: miércoles 08 de julio de 2026 / jueves 06 de agosto de 2026
+
+=== M8: explicación visible del CTA ===
+#ctaExplicacion existe, display=block, visible (offsetWidth/Height > 0):
+'Al hacer click se abrirá WhatsApp con un mensaje prellenado hacia el número del desarrollador (+56 9 7501 6114). Una persona responderá manualmente — no hay automatización todavía. Tus datos (tipo de trámite y fecha) viajan en el mensaje.'
+#ctaDirecto: https://wa.me/56975016114 (sin mensaje prellenado)
+
+=== N14: mensaje de WhatsApp neutro ===
+Caso real (25, 2026-07-01):
+'Estoy probando la calculadora de plazos Ley 21.826 y quiero unirme a la lista de espera del sistema de alertas. Datos del caso que calculé: (tipo de trámite: Permiso de construcción general; fecha de ingreso: 2026-07-01).'
+Sin las cadenas antiguas 'Vi la calculadora de plazos de la Ley 21.826' ni 'mi expediente'.
+
+=== M7: cobertura de todos los campos ===
+1) Clic en ejemplo (tipo=25):
+   esEjemplo=true · ingreso=2026-12-21 · resultado visible
+   res-head: 'Resultado de EJEMPLO (simulación basada en las fechas que ingresaste — no refleja el estado real del expediente ante la DOM) · …'
+   Mensaje: '… Datos del caso que calculé: (tipo de trámite: Permiso de construcción general; fecha de ingreso: 2026-12-21 · EJEMPLO — datos de demostración, no es un expediente real).'
+2) Editar #region a 'chillan' (change) sin recalcular:
+   esEjemplo=false · display='none' · ultimoCalculo=null · CTA ya sin marca EJEMPLO · resultado no visible.
+3) Recalcular tras editar región:
+   esEjemplo=false · display='block' · res-head con territorio Chillán (ya no dice EJEMPLO).
+4) Clic en ejemplo con tipo=rec, recTipo=15_om:
+   esEjemplo=true · Resultado de EJEMPLO · fechas 29-12-2026 / 13-01-2027.
+   Editar #recTipo a 25 (change): esEjemplo=false · display='none' · ultimoCalculo=null.
+5) Recalcular tras editar recTipo: esEjemplo=false · display='block'.
+Conclusión: cualquier cambio en tipo/ingreso/region/recTipo (input y change) desmarca el ejemplo,
+oculta el resultado y anula el último cálculo; editar región o característica nunca convierte el
+ejemplo en expediente real sin recalcular.
+
+=== N11: aviso de ingreso inhábil genérico ===
+Sábado 2026-08-01:
+'Tu ingreso fue en día inhábil: si la presentación fue electrónica, se entiende realizada el primer día hábil siguiente (Ley 19.880 art. 25) — el cómputo se inicia desde ese día (lunes 03 de agosto de 2026).'
+Admisibilidad: lunes 10 de agosto de 2026 · Pronunciamiento: lunes 07 de septiembre de 2026.
+Sábado 2027-06-19 (lunes 21-jun-2027 es feriado por solsticio; primer hábil = martes 22):
+'… se entiende realizada el primer día hábil siguiente (Ley 19.880 art. 25) — el cómputo se inicia desde ese día (martes 22 de junio de 2027).'
+No aparece 'lunes/feriado siguiente' en el HTML.
+
+=== N13: validación de fechas consistente ===
+Inputs type=date en el formulario: 1 (#ingreso) con min=2026-01-01 y max=2035-12-31.
+Validador único errorFechaRango() aplicado a #ingreso y recorriendo todos los input[type=date].
+2036-01-02 → display='none' y error inline visible: 'Fecha fuera del rango verificado por esta calculadora (2026–2035)'.
+Editar el campo (input) limpia el error inline (display='none'). #recTipo/region también limpian errores al editar.
+2026-06-23 (C4) sigue mostrando el bloqueo de pre-vigencia sin etapas ni fechas.
+
+=== N9: móvil 375px y 320px ===
+Viewport 375x812 (mobile):
+innerWidth=375 · document.scrollWidth=375 · overflowPage=false
+.wrap padding=14px · .card padding=16px
+.grid2 gridTemplateColumns=313px (1 columna)
+.etapa flex-direction=column · .etapa .fecha min-width=0px
+.tabla-wrap: clientWidth=325 · scrollWidth=560 · overflowX=auto (tabla 560px con scroll interno)
+#ctaBox y #ctaBtn sin desborde horizontal (btnOverflow=false)
+Viewport 320x700:
+innerWidth=320 · document.scrollWidth=320 · overflowPage=false
+#ctaBox/#ctaBtn sin desborde; #ctaExplicacion display=block.
+
+=== N12: contraste de bordes ===
+:root: --line=#d5dbe4 (separadores); --line-strong=#8693a6 (bordes de .card e inputs)
+Bordes computados (.card, input#ingreso, select#tipo): rgb(134, 147, 166) = #8693a6
+Contraste medido: #8693a6 vs #ffffff = 3.12:1 · vs #fafbfc = 3.01:1 (≥ 3:1)
+Nota: #d5dbe4 solo alcanza 1.39:1 vs #fff / 1.34:1 vs #fafbfc; por eso se usa #8693a6 en los
+bordes de componentes (.card e inputs) para cumplir realmente el mínimo 3:1.
+
+=== Regresión de escenarios previos (Chromium) ===
+tipo=25, 2026-07-01 → 08-07-2026 / 06-08-2026
+tipo=rec, recTipo=15_om, 2026-07-01 → 08-07-2026 / 23-07-2026
+tipo=25, Chillán, 2026-08-13 → 21-08-2026 / 21-09-2026
+tipo=25, sábado 2026-08-01 → cómputo desde 03-08-2026; 10-08-2026 / 07-09-2026
+tipo=25, 2026-06-23 → bloque C4 sin etapas
