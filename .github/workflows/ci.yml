@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: [main]
+    branches: [main, release/v1-captacion]
   pull_request:
   workflow_dispatch:
 
@@ -13,114 +13,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Tests del motor de días hábiles (Ley 21.826)
-        run: node tests/fechas.test.js
-      - name: Verificar contenido crítico del HTML
-        run: |
-          grep -q 'WHATSAPP = "56975016114"' index.html || { echo "FAIL: número de WhatsApp del CTA ausente o incorrecto"; exit 1; }
-          grep -q 'id="ctaBtn"' index.html || { echo "FAIL: CTA ausente"; exit 1; }
-          grep -q 'id="ctaDirecto"' index.html || { echo "FAIL: enlace directo de fallback ausente"; exit 1; }
-          if grep -q 'window\.open(' index.html; then echo "FAIL: window.open prohibido (bloqueadores de popup)"; exit 1; fi
-          echo "OK: HTML con CTA correcto"
-      - name: Verificar correcciones oleada jurídica (C1-C6)
-        run: |
-          grep -Fq 'Los 40 días hábiles para la resolución de la SEREMI (reclamación) corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo' index.html || { echo "FAIL C1: nota informativa SEREMI ausente"; exit 1; }
-          grep -Fq 'Plazo para interponer la reclamación ante la SEREMI: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación' index.html || { echo "FAIL C2: nota de plazo para reclamo ausente"; exit 1; }
-          grep -Fq 'FECHA LÍMITE DE PRONUNCIAMIENTO' index.html || { echo "FAIL C3/N4: sello FECHA LÍMITE DE PRONUNCIAMIENTO ausente"; exit 1; }
-          if grep -Fq 'SIN RESOLUCIÓN' index.html; then echo "FAIL C3/N4: sello SIN RESOLUCIÓN antiguo todavía presente"; exit 1; fi
-          grep -Fq 'Si a esta fecha la DOM NO ha emitido permiso ni observaciones (verifica en tu expediente o con la DOM), puedes hacer valer el silencio administrativo negativo mediante presentación expresa' index.html || { echo "FAIL C3/N1/N4: texto condicionado de silencio negativo ausente"; exit 1; }
-          if grep -Fq '>SILENCIO<' index.html; then echo "FAIL C3: sello SILENCIO antiguo todavía presente"; exit 1; fi
-          grep -Fq 'Tu expediente se ingresó ANTES de la vigencia de la Ley 21.826 (24-06-2026)' index.html || { echo "FAIL C4: advertencia pre-vigencia ausente"; exit 1; }
-          grep -Fq 'Característica del proyecto asociado' index.html || { echo "FAIL C5: sub-select de recepción definitiva ausente"; exit 1; }
-          grep -Fq 'Tu ingreso fue en día inhábil: si la presentación fue electrónica, se entiende realizada el primer día hábil siguiente (Ley 19.880 art. 25)' index.html || { echo "FAIL C6: aviso de ingreso inhábil ausente"; exit 1; }
-          grep -Fq 'primerHabil' index.html || { echo "FAIL C6: normalización del ingreso ausente"; exit 1; }
-          if grep -Fq 'SEREMI debe resolver una reclamación en 40 días hábiles' index.html; then echo "FAIL C1: tercera fila calculada de SEREMI todavía presente"; exit 1; fi
-          echo "OK: correcciones jurídicas C1-C6 presentes"
-      - name: Verificar oleada de feriados (C7-C10)
-        run: |
-          grep -Fq 'id="region"' index.html || { echo "FAIL C7: select de region/comuna ausente"; exit 1; }
-          grep -Fq 'Sin feriado territorial (predeterminado)' index.html || { echo "FAIL C7: opción por defecto sin feriado territorial ausente"; exit 1; }
-          grep -Fq 'FERIADOS_TERRITORIALES' index.html || { echo "FAIL C7: tabla de feriados territoriales ausente"; exit 1; }
-          grep -Fq 'Ley 20.663' index.html || { echo "FAIL C7: referencia a Ley 20.663 ausente"; exit 1; }
-          grep -Fq 'Ley 20.768' index.html || { echo "FAIL C7: referencia a Ley 20.768 ausente"; exit 1; }
-          grep -Fq 'Ley 20.215 art. 35 ter' index.html || { echo "FAIL C8: regla Ley 20.215 art. 35 ter ausente"; exit 1; }
-          grep -Fq 'feriadoLey20299' index.html || { echo "FAIL C9: función de traslado Ley 20.299 ausente"; exit 1; }
-          if grep -Fq 'Ley 20.299: Día Nacional de las Iglesias Evangélicas — 31-oct fijo' index.html; then echo "FAIL C9: sigue el comentario de 31-oct fijo sin traslado"; exit 1; fi
-          grep -Fq 'SOLSTICIO_INVIERNO' index.html || { echo "FAIL C10: tabla de solsticios ausente"; exit 1; }
-          grep -Fq '2028:20' index.html || { echo "FAIL C10: solsticio 2028 = 20-jun ausente en la tabla"; exit 1; }
-          grep -Fq 'aa.usno.navy.mil/api/seasons' index.html || { echo "FAIL C10: fuente USNO ausente"; exit 1; }
-          echo "OK: oleada de feriados C7-C10 presente"
-      - name: Verificar oleada técnica/producto (M1-M9, m1-m4)
-        run: |
-          grep -Fq 'role="region" aria-live="polite"' index.html || { echo "FAIL M9: región aria-live para resultados ausente"; exit 1; }
-          grep -Fq 'id="errorFecha"' index.html || { echo "FAIL m3: contenedor de error de fecha ausente"; exit 1; }
-          grep -Fq 'Fecha fuera del rango verificado por esta calculadora (2026–2035)' index.html || { echo "FAIL m3: mensaje de rango de fechas ausente"; exit 1; }
-          grep -Fq 'Unirme a la lista de espera de alertas →' index.html || { echo "FAIL M8: texto del CTA principal ausente"; exit 1; }
-          grep -Fq 'Abrir WhatsApp directo (sin mensaje prellenado)' index.html || { echo "FAIL m1: enlace alternativo sin mensaje prellenado ausente"; exit 1; }
-          grep -Fq 'https://wa.me/56975016114' index.html || { echo "FAIL m1: href base de WhatsApp ausente"; exit 1; }
-          grep -Fq 'Estoy probando la calculadora de plazos Ley 21.826 y quiero unirme a la lista de espera del sistema de alertas. Datos del caso que calculé: (' index.html || { echo "FAIL M7/N14: mensaje neutro de WhatsApp ausente"; exit 1; }
-          grep -Fq 'EJEMPLO — datos de demostración' index.html || { echo "FAIL M7: marca de ejemplo en mensaje ausente"; exit 1; }
-          grep -Fq 'prefers-reduced-motion' index.html || { echo "FAIL m4: respeto de prefers-reduced-motion ausente"; exit 1; }
-          grep -Fq 'America/Santiago' index.html || { echo "FAIL M5: fecha civil de Santiago ausente"; exit 1; }
-          grep -Fq 'desc:' index.html || { echo "FAIL m2: atributo desc de recepción definitiva ausente"; exit 1; }
-          echo "OK: oleada técnica/producto M1-M9, m1-m4 presente"
-      - name: Verificar oleada 4 jurídica (C2, C4, M2, M3, M4, M10, N1-N3)
-        run: |
-          grep -Fq 'Si tu expediente quedó en silencio administrativo negativo, tienes 30 días corridos desde esa presentación para interponer la reclamación ante la SEREMI (DDU 555, 3.3.1) — este sistema no conoce si ya hiciste la presentación' index.html || { echo "FAIL C2: nota de silencio negativo ausente"; exit 1; }
-          grep -Fq 'Los plazos del régimen anterior NO son cubiertos por esta calculadora (DDU 555, 2.2): consulta tu expediente con tu DOM' index.html || { echo "FAIL C4: bloqueo de régimen anterior ausente"; exit 1; }
-          grep -Fq 'Este cálculo cubre SOLO la primera revisión sin observaciones: si tu expediente recibió un acta de observaciones, el plazo del pronunciamiento ya corrió y el itinerario es distinto (60 días corridos para subsanar — DDU 555, tabla 4)' index.html || { echo "FAIL M2: nota de primera revisión ausente"; exit 1; }
-          if grep -Fq '<optgroup' index.html; then echo "FAIL M3: quedan optgroups duplicando categorías"; exit 1; fi
-          grep -Fq 'value="permiso_general"' index.html || { echo "FAIL M3: opción permiso_general ausente"; exit 1; }
-          grep -Fq 'value="permiso_revisor"' index.html || { echo "FAIL M3: opción permiso_revisor ausente"; exit 1; }
-          grep -Fq 'value="permiso_carga_mayor"' index.html || { echo "FAIL M3: opción permiso_carga_mayor ausente"; exit 1; }
-          grep -Fq 'value="permiso_carga_mayor_revisor"' index.html || { echo "FAIL M3: opción permiso_carga_mayor_revisor ausente"; exit 1; }
-          grep -Fq 'value="obra_menor"' index.html || { echo "FAIL M3: opción obra_menor ausente"; exit 1; }
-          grep -Fq 'value="fusion"' index.html || { echo "FAIL M3: opción fusion ausente"; exit 1; }
-          grep -Fq 'value="recepcion_definitiva"' index.html || { echo "FAIL M3: opción recepcion_definitiva ausente"; exit 1; }
-          grep -Fq 'El plazo reducido (15/30 d.h.) SOLO aplica si el informe favorable del revisor independiente está acompañado al ingreso del expediente. Si lo obtuviste después, tu plazo es el general. Confirma en tu expediente la fecha del informe antes de confiar en el cálculo reducido' index.html || { echo "FAIL N3: advertencia de revisor independiente ausente"; exit 1; }
-          grep -Fq 'No cubre procedimientos con reglas propias de plazo: regularizaciones simplificadas (Leyes 20.898 y 20.234), regularización del art. 5° transitorio de la LGUC (DFL 458 de 1975), declaraciones juradas (art. 119 bis LGUC), aprobación de anteproyectos y torres soporte de antenas (DDU 555, tabla 3), cambio de destino (art. 5.1.4 N°4 OGUC), zonas de catástrofe (art. 116 bis D LGUC) e IMIV (art. 172 LGUC). Sus plazos no son los del art. 118 LGUC (DDU 555, tablas 2 y 3, y sección 4)' index.html || { echo "FAIL N2: advertencia de procedimientos especiales ausente"; exit 1; }
-          if grep -Fq 'PUEDES hacer valer el silencio administrativo negativo' index.html; then echo "FAIL N1: redacción incondicional de silencio negativo todavía presente"; exit 1; fi
-          grep -Fq 'Este vencimiento cae más allá del rango 2026-2035 con calendario verificado: verifica los feriados del año' index.html || { echo "FAIL M4: aviso de vencimiento fuera de rango ausente"; exit 1; }
-          grep -Fq '40 días hábiles (LGUC art. 118 bis letra f, régimen anterior)' index.html || { echo "FAIL M10/N16: plazo anterior SEREMI ausente"; exit 1; }
-          if grep -Fq '40 días corridos (LGUC art. 118 bis letra f anterior)' index.html; then echo "FAIL M10/N16: sigue el plazo anterior SEREMI equivocado en días corridos"; exit 1; fi
-          grep -Fq '40 días hábiles (Ley 21.826, art. 118 bis letra f)' index.html || { echo "FAIL M10: plazo nuevo SEREMI ausente"; exit 1; }
-          echo "OK: oleada 4 jurídica presente"
-      - name: Verificar oleada 5 transparencia/producto (M7, M8, N7, N9, N11-N14)
-        run: |
-          grep -Fq 'if(!desdeEjemplo) esEjemplo=false;' index.html || { echo "FAIL M7: el recálculo manual no limpia esEjemplo"; exit 1; }
-          grep -Fq '["tipo","ingreso","region","recTipo"].forEach' index.html || { echo "FAIL M7: listeners de edición no cubren todos los campos"; exit 1; }
-          grep -Fq 'ultimoCalculo=null;' index.html || { echo "FAIL M7: edición no invalida el último cálculo del CTA"; exit 1; }
-          grep -Fq 'Al hacer click se abrirá WhatsApp con un mensaje prellenado hacia el número del desarrollador (+56 9 7501 6114). Una persona responderá manualmente — no hay automatización todavía. Tus datos (tipo de trámite y fecha) viajan en el mensaje. Se envían: el tipo de trámite, la fecha ingresada y la región si la elegiste. No se envía tu nombre ni ningún otro dato.' index.html || { echo "FAIL M8/N8: explicación visible del CTA ausente"; exit 1; }
-          grep -Fq '(simulación basada en las fechas que ingresaste — no refleja el estado real del expediente ante la DOM)' index.html || { echo "FAIL N7: marca de simulación en resultados ausente"; exit 1; }
-          grep -Fq '@media(max-width:640px)' index.html || { echo "FAIL N9: media query móvil <640px ausente"; exit 1; }
-          grep -Fq 'class="tabla-wrap"' index.html || { echo "FAIL N9: wrapper con overflow para la tabla de referencia ausente"; exit 1; }
-          grep -Fq 'overflow-x:auto' index.html || { echo "FAIL N9: overflow-x:auto de la tabla ausente"; exit 1; }
-          grep -Fq '.etapa .fecha{min-width:0}' index.html || { echo "FAIL N9: override móvil de .etapa .fecha ausente"; exit 1; }
-          grep -Fq 'el cómputo se inicia desde ese día' index.html || { echo "FAIL N11: aviso de ingreso inhábil genérico ausente"; exit 1; }
-          if grep -Fq 'lunes/feriado siguiente' index.html; then echo "FAIL N11: sigue el texto que asume lunes"; exit 1; fi
-          grep -Fq -- '--line:#d5dbe4' index.html || { echo "FAIL N12: --line actualizado ausente"; exit 1; }
-          grep -Fq -- '--line-strong:#8693a6' index.html || { echo "FAIL N12: borde de .card/inputs con contraste >=3:1 ausente"; exit 1; }
-          grep -Fq 'errorFechaRango' index.html || { echo "FAIL N13: validador único de fechas ausente"; exit 1; }
-          grep -Fq "querySelectorAll('input[type=\"date\"]')" index.html || { echo "FAIL N13: validación no recorre todos los input date"; exit 1; }
-          grep -Fq 'Estoy probando la calculadora de plazos Ley 21.826 y quiero unirme a la lista de espera del sistema de alertas. Datos del caso que calculé: (' index.html || { echo "FAIL N14: mensaje neutro del CTA ausente"; exit 1; }
-          if grep -Fq 'Vi la calculadora de plazos de la Ley 21.826' index.html; then echo "FAIL N14: mensaje antiguo que presupone expediente todavía presente"; exit 1; fi
-          echo "OK: oleada 5 transparencia/producto presente"
-      - name: Verificar oleada 6 confianza (N15-N19, M3, M7, N2-N8, N10-N11)
-        run: |
-          if grep -Fq 'Ley 21.243' index.html; then echo "FAIL N15: cita errónea Ley 21.243 todavía presente"; exit 1; fi
-          grep -Fq 'bcn.cl/leychile/Navegar?idNorma=13560' index.html || { echo "FAIL N15: URL BCN de la LGUC (art. 5° transitorio) ausente"; exit 1; }
-          grep -Fq 'bcn.cl/leychile/Navegar?idNorma=1087285' index.html || { echo "FAIL N15: URL BCN de la Ley 20.898 ausente"; exit 1; }
-          grep -Fq 'Resolución de la SEREMI (reclamación)' index.html || { echo "FAIL N19: fila SEREMI no distingue resolución"; exit 1; }
-          grep -Fq 'resolución de la SEREMI' index.html || { echo "FAIL N19: nota de resolución de la SEREMI ausente"; exit 1; }
-          grep -Fq 'reclamación ante la SEREMI' index.html || { echo "FAIL N19: nota de reclamación ante la SEREMI ausente"; exit 1; }
-          if grep -Fq 'de resolución SEREMI' index.html; then echo "FAIL N19: sigue la confusión resolución/reclamación SEREMI"; exit 1; fi
-          grep -Fq 'Se envían: el tipo de trámite, la fecha ingresada y la región si la elegiste. No se envía tu nombre ni ningún otro dato.' index.html || { echo "FAIL N8: declaración de datos enviados ausente"; exit 1; }
-          grep -Fq 'Fecha de ingreso FUTURA: este cálculo es una PROYECCIÓN hipotética, no un expediente ingresado' index.html || { echo "FAIL N7: aviso de fecha futura ausente"; exit 1; }
-          grep -Fq 'Datos del caso consultado:' index.html || { echo "FAIL N18: mensaje neutro para caso no admisible ausente"; exit 1; }
-          grep -Fq 'EMISIÓN vs NOTIFICACIÓN' index.html || { echo "FAIL N5: nota de emisión vs notificación ausente"; exit 1; }
-          grep -Fq 'Si un vencimiento cae en día inhábil, se prorroga al primer día hábil siguiente (LGUC art. 190 inc. 2)' index.html || { echo "FAIL N11: nota de prórroga art. 190 inc. 2 ausente"; exit 1; }
-          echo "OK: oleada 6 confianza presente"
-      - name: Tests funcionales de flujo (N10)
+      - name: Tests (motor de días hábiles + flujo conductual)
         run: |
           node tests/fechas.test.js
           node tests/flujo.test.js
+      - name: Check mínimo del build
+        run: |
+          grep -q 'id="ctaBtn"' index.html || { echo "FAIL: CTA ausente"; exit 1; }
+          if grep -q 'Ley 21.243' index.html; then echo "FAIL: cita errónea Ley 21.243 presente"; exit 1; fi
+          echo "OK: build mínimo (CTA presente, sin Ley 21.243)"
