@@ -57,7 +57,8 @@ jobs:
           grep -Fq 'Unirme a la lista de espera de alertas →' index.html || { echo "FAIL M8: texto del CTA principal ausente"; exit 1; }
           grep -Fq 'Abrir WhatsApp directo (sin mensaje prellenado)' index.html || { echo "FAIL m1: enlace alternativo sin mensaje prellenado ausente"; exit 1; }
           grep -Fq 'https://wa.me/56975016114' index.html || { echo "FAIL m1: href base de WhatsApp ausente"; exit 1; }
-          grep -Fq 'expediente de EJEMPLO' index.html || { echo "FAIL M7: marca de ejemplo en mensaje ausente"; exit 1; }
+          grep -Fq 'Estoy probando la calculadora de plazos Ley 21.826 y quiero unirme a la lista de espera del sistema de alertas. Datos del caso que calculé: (' index.html || { echo "FAIL M7/N14: mensaje neutro de WhatsApp ausente"; exit 1; }
+          grep -Fq 'EJEMPLO — datos de demostración' index.html || { echo "FAIL M7: marca de ejemplo en mensaje ausente"; exit 1; }
           grep -Fq 'prefers-reduced-motion' index.html || { echo "FAIL m4: respeto de prefers-reduced-motion ausente"; exit 1; }
           grep -Fq 'America/Santiago' index.html || { echo "FAIL M5: fecha civil de Santiago ausente"; exit 1; }
           grep -Fq 'desc:' index.html || { echo "FAIL m2: atributo desc de recepción definitiva ausente"; exit 1; }
@@ -77,3 +78,23 @@ jobs:
           grep -Fq '40 días corridos (LGUC art. 118 bis letra f anterior)' index.html || { echo "FAIL M10: plazo anterior SEREMI ausente"; exit 1; }
           grep -Fq '40 días hábiles (Ley 21.826, art. 118 bis letra f)' index.html || { echo "FAIL M10: plazo nuevo SEREMI ausente"; exit 1; }
           echo "OK: oleada 4 jurídica presente"
+      - name: Verificar oleada 5 transparencia/producto (M7, M8, N7, N9, N11-N14)
+        run: |
+          grep -Fq 'esEjemplo=false;' index.html || { echo "FAIL M7: flag esEjemplo no se desmarca al editar"; exit 1; }
+          grep -Fq '["tipo","ingreso","region","recTipo"].forEach' index.html || { echo "FAIL M7: listeners de edición no cubren todos los campos"; exit 1; }
+          grep -Fq 'ultimoCalculo=null;' index.html || { echo "FAIL M7: edición no invalida el último cálculo del CTA"; exit 1; }
+          grep -Fq 'Al hacer click se abrirá WhatsApp con un mensaje prellenado hacia el número del desarrollador (+56 9 7501 6114). Una persona responderá manualmente — no hay automatización todavía. Tus datos (tipo de trámite y fecha) viajan en el mensaje.' index.html || { echo "FAIL M8: explicación visible del CTA ausente"; exit 1; }
+          grep -Fq '(simulación basada en las fechas que ingresaste — no refleja el estado real del expediente ante la DOM)' index.html || { echo "FAIL N7: marca de simulación en resultados ausente"; exit 1; }
+          grep -Fq '@media(max-width:640px)' index.html || { echo "FAIL N9: media query móvil <640px ausente"; exit 1; }
+          grep -Fq 'class="tabla-wrap"' index.html || { echo "FAIL N9: wrapper con overflow para la tabla de referencia ausente"; exit 1; }
+          grep -Fq 'overflow-x:auto' index.html || { echo "FAIL N9: overflow-x:auto de la tabla ausente"; exit 1; }
+          grep -Fq '.etapa .fecha{min-width:0}' index.html || { echo "FAIL N9: override móvil de .etapa .fecha ausente"; exit 1; }
+          grep -Fq 'el cómputo se inicia desde ese día' index.html || { echo "FAIL N11: aviso de ingreso inhábil genérico ausente"; exit 1; }
+          if grep -Fq 'lunes/feriado siguiente' index.html; then echo "FAIL N11: sigue el texto que asume lunes"; exit 1; fi
+          grep -Fq -- '--line:#d5dbe4' index.html || { echo "FAIL N12: --line actualizado ausente"; exit 1; }
+          grep -Fq -- '--line-strong:#8693a6' index.html || { echo "FAIL N12: borde de .card/inputs con contraste >=3:1 ausente"; exit 1; }
+          grep -Fq 'errorFechaRango' index.html || { echo "FAIL N13: validador único de fechas ausente"; exit 1; }
+          grep -Fq "querySelectorAll('input[type=\"date\"]')" index.html || { echo "FAIL N13: validación no recorre todos los input date"; exit 1; }
+          grep -Fq 'Estoy probando la calculadora de plazos Ley 21.826 y quiero unirme a la lista de espera del sistema de alertas. Datos del caso que calculé: (' index.html || { echo "FAIL N14: mensaje neutro del CTA ausente"; exit 1; }
+          if grep -Fq 'Vi la calculadora de plazos de la Ley 21.826' index.html; then echo "FAIL N14: mensaje antiguo que presupone expediente todavía presente"; exit 1; fi
+          echo "OK: oleada 5 transparencia/producto presente"
