@@ -1,0 +1,62 @@
+Verificación funcional Oleada 4 (bloqueos jurídicos) — Calculadora Ley 21.826
+Fecha: 2026-12-21 · Rama: fix/oleada-4-juridica-bloqueos
+Navegador: Chromium headless (file:///home/ubuntu/radar-negocios/calculadora-ley21826/index.html)
+
+=== Tests del motor ===
+node tests/fechas.test.js
+53 passed, 0 failed
+
+=== Simulación CI (.github/workflows/ci.yml) ===
+OK   Tests del motor de días hábiles (Ley 21.826)
+OK   Verificar contenido crítico del HTML
+OK   Verificar correcciones oleada jurídica (C1-C6)
+OK   Verificar oleada de feriados (C7-C10)
+OK   Verificar oleada técnica/producto (M1-M9, m1-m4)
+OK   Verificar oleada 4 jurídica (C2, C4, M2, M3, M4, M10, N1-N3)
+
+=== M3: select agrupado (DOM) ===
+optgroups: ['Permiso de edificación', 'Obras menores y fusiones']
+options: ['25', '15', '50', '30', '15_om', '15_fu', 'rec']
+(N2 visible en #avisoEspeciales: 'No cubre procedimientos especiales: concesiones (art. 2.2.8), calidades de edificación, IMIV, regularizaciones por art. 5° transitorio (Ley 21.243), entre otros — sus plazos son distintos (DDU 555)')
+
+=== Escenario base: tipo=25, ingreso=2026-07-01 ===
+display: block
+Admisibilidad: miércoles 08 de julio de 2026
+Pronunciamiento: jueves 06 de agosto de 2026
+Primer bloque: 'Este cálculo cubre SOLO la primera revisión sin observaciones: si tu expediente recibió un acta de observaciones, el plazo del pronunciamiento ya corrió y el itinerario es distinto (60 días corridos para subsanar — DDU 555, tabla 4)'
+Silencio (N1): 'Si hasta esta fecha NO hay resolución ni observaciones, puedes hacer valer el silencio negativo: requiere una presentación expresa ante la DOM manifestando que la solicitud se entienda rechazada (art. 118 inc. 4° LGUC). Si ya hubo resolución expresa o acta de observaciones, este mecanismo no aplica.'
+C2 silencio (texto nuevo): 'Si tu expediente quedó en silencio administrativo negativo, tienes 30 días corridos desde esa presentación para reclamar ante la SEREMI (DDU 555, 3.3.1) — este sistema no conoce si ya hiciste la presentación'
+C2 notificación (existente): 'Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación'
+M4 aviso: false
+
+=== C4: ingreso=2026-06-23 (antes de vigencia) ===
+display: block (resultado reemplazado por aviso)
+HTML #resCard: '<div class="aviso-warn" style="margin-bottom:0"><b>Tu expediente se ingresó ANTES de la vigencia de la Ley 21.826 (24-06-2026).</b> Los plazos del régimen anterior NO son cubiertos por esta calculadora (DDU 555, 2.2): consulta tu expediente con tu DOM.</div>'
+etapas: 0 · res-head: false · fechas: []
+C4 borde 2026-06-24: calcula (02-07-2026 y 31-07-2026), etapas=2
+
+=== N3: hint revisor independiente (display/texto) ===
+tipo=15: block — 'El plazo reducido exige que el informe favorable del revisor independiente esté acompañado al ingreso del expediente; un informe posterior no reduce el plazo (DDU 555)'
+tipo=30: block — mismo texto
+tipo=25: none — ''
+rec + recTipo=15: block — mismo texto
+rec + recTipo=25: none — ''
+rec + recTipo=30: block — mismo texto
+
+=== M4: tipo=50, ingreso=2035-12-31 ===
+Admisibilidad: martes 08 de enero de 2036
+Pronunciamiento: martes 11 de marzo de 2036
+Aviso inline: true — 'Este vencimiento cae más allá del rango 2026-2035 con calendario verificado: verifica los feriados del año'
+Contraste tipo=25, ingreso=2035-01-02: aviso=false (09-01-2035 y 06-02-2035)
+Contraste tipo=25, ingreso=2036-01-02: error 'Fecha fuera del rango verificado por esta calculadora (2026–2035)', resultado oculto
+
+=== Regresión de escenarios previos (Chromium) ===
+tipo=25, 2026-07-01 → 08-07-2026 / 06-08-2026
+tipo=25, 2026-06-24 → 02-07-2026 / 31-07-2026
+tipo=rec, recTipo=15_om, 2026-07-01 → 08-07-2026 / 23-07-2026
+tipo=25, sábado 2026-08-01 → cómputo desde lunes 03-08-2026; 10-08-2026 / 07-09-2026
+tipo=25, Chillán, 2026-08-13 → 21-08-2026 / 21-09-2026
+tipo=25, 2026-06-23 → bloque C4 sin etapas
+
+=== M10: tabla de referencia ===
+'Resolución SEREMI (reclamación) 40 días corridos (LGUC art. 118 bis letra f anterior) 40 días hábiles (Ley 21.826, art. 118 bis letra f)'

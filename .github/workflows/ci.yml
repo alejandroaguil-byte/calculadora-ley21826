@@ -27,7 +27,7 @@ jobs:
           grep -Fq 'Los 40 días hábiles de resolución SEREMI corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo' index.html || { echo "FAIL C1: nota informativa SEREMI ausente"; exit 1; }
           grep -Fq 'Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación' index.html || { echo "FAIL C2: nota de plazo para reclamo ausente"; exit 1; }
           grep -Fq 'SIN RESOLUCIÓN' index.html || { echo "FAIL C3: sello SIN RESOLUCIÓN ausente"; exit 1; }
-          grep -Fq 'PUEDES hacer valer el silencio administrativo negativo: requiere una presentación expresa ante la DOM' index.html || { echo "FAIL C3: texto de silencio negativo ausente"; exit 1; }
+          grep -Fq 'Si hasta esta fecha NO hay resolución ni observaciones, puedes hacer valer el silencio negativo' index.html || { echo "FAIL C3/N1: texto condicionado de silencio negativo ausente"; exit 1; }
           if grep -Fq '>SILENCIO<' index.html; then echo "FAIL C3: sello SILENCIO antiguo todavía presente"; exit 1; fi
           grep -Fq 'Tu expediente se ingresó ANTES de la vigencia de la Ley 21.826 (24-06-2026)' index.html || { echo "FAIL C4: advertencia pre-vigencia ausente"; exit 1; }
           grep -Fq 'Característica del proyecto asociado' index.html || { echo "FAIL C5: sub-select de recepción definitiva ausente"; exit 1; }
@@ -62,3 +62,18 @@ jobs:
           grep -Fq 'America/Santiago' index.html || { echo "FAIL M5: fecha civil de Santiago ausente"; exit 1; }
           grep -Fq 'desc:' index.html || { echo "FAIL m2: atributo desc de recepción definitiva ausente"; exit 1; }
           echo "OK: oleada técnica/producto M1-M9, m1-m4 presente"
+      - name: Verificar oleada 4 jurídica (C2, C4, M2, M3, M4, M10, N1-N3)
+        run: |
+          grep -Fq 'Si tu expediente quedó en silencio administrativo negativo, tienes 30 días corridos desde esa presentación para reclamar ante la SEREMI (DDU 555, 3.3.1) — este sistema no conoce si ya hiciste la presentación' index.html || { echo "FAIL C2: nota de silencio negativo ausente"; exit 1; }
+          grep -Fq 'Los plazos del régimen anterior NO son cubiertos por esta calculadora (DDU 555, 2.2): consulta tu expediente con tu DOM' index.html || { echo "FAIL C4: bloqueo de régimen anterior ausente"; exit 1; }
+          grep -Fq 'Este cálculo cubre SOLO la primera revisión sin observaciones: si tu expediente recibió un acta de observaciones, el plazo del pronunciamiento ya corrió y el itinerario es distinto (60 días corridos para subsanar — DDU 555, tabla 4)' index.html || { echo "FAIL M2: nota de primera revisión ausente"; exit 1; }
+          grep -Fq '<optgroup label="Permiso de edificación">' index.html || { echo "FAIL M3: optgroup Permiso de edificación ausente"; exit 1; }
+          grep -Fq '<optgroup label="Obras menores y fusiones">' index.html || { echo "FAIL M3: optgroup Obras menores y fusiones ausente"; exit 1; }
+          grep -Fq 'El plazo reducido exige que el informe favorable del revisor independiente esté acompañado al ingreso del expediente; un informe posterior no reduce el plazo (DDU 555)' index.html || { echo "FAIL N3: hint de revisor independiente ausente"; exit 1; }
+          grep -Fq 'No cubre procedimientos especiales: concesiones (art. 2.2.8), calidades de edificación, IMIV, regularizaciones por art. 5° transitorio (Ley 21.243), entre otros — sus plazos son distintos (DDU 555)' index.html || { echo "FAIL N2: advertencia de procedimientos especiales ausente"; exit 1; }
+          grep -Fq 'Si hasta esta fecha NO hay resolución ni observaciones, puedes hacer valer el silencio negativo' index.html || { echo "FAIL N1: nota condicionada de silencio negativo ausente"; exit 1; }
+          if grep -Fq 'PUEDES hacer valer el silencio administrativo negativo' index.html; then echo "FAIL N1: redacción incondicional de silencio negativo todavía presente"; exit 1; fi
+          grep -Fq 'Este vencimiento cae más allá del rango 2026-2035 con calendario verificado: verifica los feriados del año' index.html || { echo "FAIL M4: aviso de vencimiento fuera de rango ausente"; exit 1; }
+          grep -Fq '40 días corridos (LGUC art. 118 bis letra f anterior)' index.html || { echo "FAIL M10: plazo anterior SEREMI ausente"; exit 1; }
+          grep -Fq '40 días hábiles (Ley 21.826, art. 118 bis letra f)' index.html || { echo "FAIL M10: plazo nuevo SEREMI ausente"; exit 1; }
+          echo "OK: oleada 4 jurídica presente"
