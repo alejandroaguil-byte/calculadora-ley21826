@@ -1,84 +1,10 @@
-Verificación oleada técnica/producto — rama fix/oleada-tecnica
-Fecha: 2026-12-21 (America/Santiago, UTC-3)
+VERIFICACIÓN OLEADA TÉCNICA — evidencias visuales (Chromium headless 1254, CDP, viewport 1280x800 deviceScaleFactor=2 → PNG 2560x1600; archivo local oleada-tecnica.html, rama fix/oleada-tecnica, sin modificar)
 
-1) Tests del motor de días hábiles (sin cambios en tests/fechas.test.js)
-$ node tests/fechas.test.js
-...
-53 passed, 0 failed
-exit=0
-
-2) Simulación local de los pasos de CI (.github/workflows/ci.yml)
-[0] Verificar contenido crítico del HTML: OK: HTML con CTA correcto
-[0] Verificar correcciones oleada jurídica (C1-C6): OK: correcciones jurídicas C1-C6 presentes
-[0] Verificar oleada de feriados (C7-C10): OK: oleada de feriados C7-C10 presente
-[0] Verificar oleada técnica/producto (M1-M9, m1-m4): OK: oleada técnica/producto M1-M9, m1-m4 presente
-CI LOCAL OK
-Sintaxis JS: JS syntax OK (new Function sobre el <script> extraído)
-
-3) Verificación funcional en Chromium headless (file:///.../index.html)
-
-Carga inicial:
-- #resultado display:none
-- #resultado role=region, aria-live=polite
-- ctaBtn = https://wa.me/56975016114?text=... lista de espera ... (sin fecha aún)
-- ctaDirecto = https://wa.me/56975016114 (sin ?text)
-- hrefsDiffer = true
-- ctaBtn texto = "Unirme a la lista de espera de alertas →"
-- ctaDirecto texto = "Abrir WhatsApp directo (sin mensaje prellenado)"
-
-Cálculo normal (tipo 25, ingreso 2026-07-01):
-- #resultado display:block
-- Encabezado: "Expediente: Permiso de construcción general · ingresado el miércoles 01 de julio de 2026"
-- activeElement.id = resultado; tabindex="-1"; focus({preventScroll:true}) aplicado
-- Error fecha display:none
-- CTA decodificado: "Hola! Vi la calculadora de plazos de la Ley 21.826. Quiero unirme a la lista de espera del sistema de alertas de plazos (todavía en construcción) para mi expediente (Permiso de construcción general, ingresado 2026-07-01)."
-- ctaBtn.href !== ctaDirecto.href
-
-M1/M6 — invalidación y CTA:
-- Antes de editar: #resultado display:block
-- Cambiar #tipo a 50 (change): #resultado display:none; CTA = "... (Carga ≥ 1.000 personas, ingresado 2026-07-01)"
-- Cambiar #ingreso a 2026-08-15 (input): #resultado display:none; CTA = "... (Carga ≥ 1.000 personas, ingresado 2026-08-15)"
-- Recalcular: #resultado display:block; encabezado "Expediente: Carga ≥ 1.000 personas · ingresado el sábado 15 de agosto de 2026 · cómputo desde lunes 17 de agosto de 2026"
-- Cambiar #region a chillan (change): #resultado display:none; recalcular aplica "territorio: Chillán y Chillán Viejo (20-ago, Ley 20.768)"
-
-M5 — fecha civil de Santiago (fechas fijas, hora Chile):
-- 2026-12-22T00:30:00Z -> 2026-12-21 OK (verano UTC-3)
-- 2026-07-15T01:30:00Z -> 2026-07-14 OK (invierno UTC-4)
-- 2026-12-21T03:00:00Z -> 2026-12-21 OK
-- 2026-12-21T02:59:59Z -> 2026-12-20 OK
-En navegador (día de la corrida): Intl en-CA America/Santiago = 2026-12-21; usarEjemplo() dejó #ingreso = 2026-12-21.
-
-M7 — ejemplo:
-- Ejemplo activo: #resultado display:block; CTA decodificado = "... Quiero unirme a la lista de espera del sistema de alertas de plazos (todavía en construcción) para mi expediente de EJEMPLO (ingresado 2026-12-21)."
-- Editar #ingreso a 2026-07-01 (input): #resultado display:none; CTA = "... para mi expediente (Permiso de construcción general, ingresado 2026-07-01)." (sin EJEMPLO)
-
-m1 — enlace alternativo:
-- ctaDirecto.href = https://wa.me/56975016114 (sin mensaje prellenado)
-- ctaBtn.href = https://wa.me/56975016114?text=...
-- hrefsDiffer = true
-
-m2 — Recepción definitiva:
-- option rec textContent = "Recepción definitiva"
-- PARAMS.rec.label = "Recepción definitiva"
-- PARAMS.rec.desc = "El plazo de la recepción definitiva sigue al del permiso asociado (art. 118 LGUC): elige la característica del proyecto arriba."
-- Al elegir rec: #recField display:block; #tipoHint display:block con el texto de desc
-- Con recTipo=15 e ingreso 2026-07-01:
-  - Encabezado: "Expediente: Recepción definitiva · ingresado el miércoles 01 de julio de 2026"
-  - Plazo mostrado: 15 días hábiles
-  - "#resCard" no contiene "aquí general" ni "si tu proyecto califica"
-  - CTA no contiene "aquí general" ni "si tu proyecto califica"; label corto "Recepción definitiva, ingresado 2026-07-01"
-
-m3 — límites de fecha:
-- 2025-12-31: resultado display:none; #errorFecha display:block; aria-live=assertive; texto exacto "Fecha fuera del rango verificado por esta calculadora (2026–2035)"
-- 2036-01-01: igual
-- 9999-12-30: igual
-- 10000-01-01 (input lo acepta): sin excepción (throwMsg=null); error visible con mismo texto; resultado display:none
-- 2026-07-01: resultado display:block; error display:none y texto vacío
-- 2035-12-30: resultado display:block (año 2035 aceptado)
-
-m4 — prefers-reduced-motion:
-- matchMedia reduce=true -> scrollIntoView recibió {behavior:"auto", block:"start"}
-- matchMedia reduce=false -> scrollIntoView recibió {behavior:"smooth", block:"start"}
-
-4) Cadenas prohibidas verificadas ausentes en index.html:
-- "aquí general" / "si tu proyecto califica" / "Quiero que me avisen de mi expediente" / new Date().toISOString en usarEjemplo: NINGUNO
+o3_M1_calculado.png | JS: tipo=25, ingreso=2026-07-01, click #calcBtn | #resultado display="block" (inline display:block), document.activeElement.id="resultado", window.scrollY=844, resTop=0; resumen="Expediente: Permiso de construcción general · ingresado el miércoles 01 de julio de 2026" | captura: /home/ubuntu/.hermes/cache/scratch/evidencias/o3_M1_calculado.png
+o3_M1_editado.png | JS: misma página, tipo=50 y ingreso=2026-08-15 con dispatchEvent(new Event('change',{bubbles:true})) sobre #ingreso | getComputedStyle(#resultado).display="none" (inline display="none") → resultados invalidados y ocultos; ctaBtn.href ya resincronizado (decodificado contiene "Carga ≥ 1.000 personas, ingresado 2026-08-15") | captura: /home/ubuntu/.hermes/cache/scratch/evidencias/o3_M1_editado.png
+o3_M6_cta.png | JS: tras editar, document.getElementById('ctaBtn').href | href crudo contiene "2026-08-15"=true; decodeURIComponent(href) contiene "Carga ≥ 1.000 personas"=true; href="https://wa.me/56975016114?text=...expediente (Carga ≥ 1.000 personas, ingresado 2026-08-15)." ; NOTA: justo tras editar #resultado está display:none, por lo que el bloque CTA no es visible; se recalculó (mismos valores) para mostrarlo y capturar #ctaBox — el href verificado antes y después del recálculo es idéntico | captura: /home/ubuntu/.hermes/cache/scratch/evidencias/o3_M6_cta.png
+o3_M5M7_ejemplo.png | JS: recarga + click en enlace #hintRapido a (usarEjemplo()) | #ingreso="2026-12-21" (hoy en Santiago), #resultado display="block"; decodeURIComponent(ctaBtn.href) contiene "mi expediente de EJEMPLO (ingresado 2026-12-21)"=true | captura: /home/ubuntu/.hermes/cache/scratch/evidencias/o3_M5M7_ejemplo.png
+o3_M8_cta.png | JS: cálculo con tipo=25, ingreso=2026-07-01, scroll a #ctaBox | #ctaBtn.innerText === "Unirme a la lista de espera de alertas →" = true; .hint de #ctaBox contiene "sistema en construcción" = true; #ctaDirecto.href === "https://wa.me/56975016114" SIN "?text=" = true | captura: /home/ubuntu/.hermes/cache/scratch/evidencias/o3_M8_cta.png
+o3_M9_accesible.png | JS: cálculo con tipo=25, ingreso=2026-07-01; outerHTML de #resultado | outerHTML="<div id=\"resultado\" role=\"region\" aria-live=\"polite\" aria-label=\"Resultados del cálculo\" tabindex=\"-1\" style=\"display: block;\">..."; role="region"=true, aria-live="polite"=true, tabindex="-1", document.activeElement.id="resultado" (foco en resultados, outline azul visible en captura) | captura: /home/ubuntu/.hermes/cache/scratch/evidencias/o3_M9_accesible.png
+o3_m3_fuera_rango.png | JS: tipo=25, ingreso=2040-01-01, click #calcBtn | #errorFecha.textContent="Fecha fuera del rango verificado por esta calculadora (2026–2035)", display="block", visible=true; #resultado display="none" (inline display:none) | captura: /home/ubuntu/.hermes/cache/scratch/evidencias/o3_m3_fuera_rango.png
+o3_m4_reduced_motion.png | JS: CDP Emulation.setEmulatedMedia features [{name:"prefers-reduced-motion", value:"reduce"}], cálculo con tipo=25, ingreso=2026-07-01; scrollIntoView instrumentado | matchMedia("(prefers-reduced-motion: reduce)").matches=true; llamada registrada a #resultado.scrollIntoView: {"behavior":"auto","block":"start"} (usó behavior auto, no smooth); getComputedStyle(document.documentElement).scrollBehavior="auto" y getComputedStyle(#resultado).scrollBehavior="auto"; #resultado display="block" | captura: /home/ubuntu/.hermes/cache/scratch/evidencias/o3_m4_reduced_motion.png
