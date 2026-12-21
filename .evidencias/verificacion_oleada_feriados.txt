@@ -1,0 +1,28 @@
+VERIFICACIÓN OLEADA FERIADOS C7-C10 — 2026-12-21 16:53 UTC
+
+== node tests/fechas.test.js ==
+  ✓ caso issue #3: +5 d.h. desde vie 8-oct-2027 = 2027-10-18 (salta lun 11 feriado, mar 12 hábil)
+
+53 passed, 0 failed
+
+== Reproducciones del informe (UI headless, permiso general 25 d.h.) ==
+C7 Chillán: ingreso 13-08-2026, feriado territorial Chillán/Chillán Viejo
+  admisibilidad = viernes 21-08-2026 (antes: 20-08-2026)  ✓
+C7 Arica: ingreso 04-06-2027, feriado territorial Arica y Parinacota
+  admisibilidad = lunes 14-06-2027 (salta el lun 07-06)  ✓
+C8: ingreso 10-09-2029 → admisibilidad = jueves 20-09-2029 (antes: 17-09-2029)  ✓
+C8: ingreso 11-09-2030 → admisibilidad = lunes 23-09-2030 (antes: 20-09-2030)  ✓
+C9: ingreso 20-10-2028 → admisibilidad = lunes 30-10-2028 (antes: 27-10-2028, día feriado por traslado)  ✓
+C10: ingreso 13-06-2028 → admisibilidad = miércoles 21-06-2028 (antes: 20-06-2028, solsticio)  ✓
+
+== Fechas de solsticio verificadas en USNO (tz=-4) ==
+2026-06-21 04:24 UTC-4
+2027-06-21 10:11 UTC-4
+2028-06-20 16:02 UTC-4
+2029-06-20 21:48 UTC-4
+2030-06-21 03:31 UTC-4
+2031-06-21 09:17 UTC-4
+2032-06-20 15:09 UTC-4
+2033-06-20 21:01 UTC-4
+2034-06-21 02:44 UTC-4
+2035-06-21 08:33 UTC-4
