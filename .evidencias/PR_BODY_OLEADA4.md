@@ -44,3 +44,27 @@ Implementa los 7 hallazgos que el auditor marca como requisito mínimo para publ
 6. **N3 — hint de revisor independiente**: selector en `Permiso con informe favorable de revisor independiente (15 d.h.)` (o `Carga ≥ 1.000 + revisor`, 30 d.h.) mostrando el hint del informe acompañado al ingreso; opcional contraste con `Recepción definitiva` + característica con revisor.
 7. **M4 — vencimiento fuera de rango**: `Proyecto con carga de ocupación ≥ 1.000 personas` + `2035-12-31` → resultado con fechas de 2036 y aviso inline «Este vencimiento cae más allá del rango 2026-2035…».
 8. **M10 — tabla de referencia**: sección «Referencia: plazos nuevo régimen vs. régimen anterior» mostrando la fila «Resolución SEREMI (reclamación) | 40 días corridos (LGUC art. 118 bis letra f anterior) | 40 días hábiles (Ley 21.826, art. 118 bis letra f)».
+
+## Evidencia visual (8 escenarios, verificación JS + captura; log: verificacion_oleada_4_visual.txt)
+
+**C4 bloqueo real:** ingreso 15-03-2026 → sin etapas calculadas, solo el aviso del régimen anterior. Borde 24-06-2026 → calcula normal.
+![C4 bloqueo](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-4-juridica-bloqueos/.evidencias/o4_C4_bloqueo.png)
+![C4 borde](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-4-juridica-bloqueos/.evidencias/o4_C4_borde.png)
+
+**M2 + C2 + N1 en el resultado:** nota de primera revisión sin observaciones, 30 días corridos desde la presentación del silencio, y el silencio condicionado a ausencia de resolución/observaciones.
+![M2/C2/N1](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-4-juridica-bloqueos/.evidencias/o4_M2_notas.png)
+
+**M3 optgroups:** 'Permiso de edificación' / 'Obras menores y fusiones' (verificado por DOM).
+![M3 optgroups](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-4-juridica-bloqueos/.evidencias/o4_M3_optgroups.png)
+
+**N3 hint revisor independiente** (15/30 d.h. exigen informe acompañado al ingreso):
+![N3 hint](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-4-juridica-bloqueos/.evidencias/o4_N3_hint_revisor.png)
+
+**N2 advertencia de procedimientos especiales:**
+![N2 especiales](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-4-juridica-bloqueos/.evidencias/o4_N2_especiales.png)
+
+**M10 fila SEREMI:** 40 días corridos (régimen anterior, tachado) vs 40 días hábiles (Ley 21.826).
+![M10 tabla](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-4-juridica-bloqueos/.evidencias/o4_M10_tabla.png)
+
+**M4 mitigación:** vencimiento 2036 dispara el aviso de rango (ingreso 15-12-2035; con 15-12-2026 el pronunciamiento vence en 2027 — chequeo registrado).
+![M4 2036](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-4-juridica-bloqueos/.evidencias/o4_M4_2036.png)
