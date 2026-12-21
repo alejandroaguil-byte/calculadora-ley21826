@@ -130,7 +130,7 @@
 </section>
 
 <footer>
-  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026), DDU 525 y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según Ley 20.983 (feriados que caen midsemana se pasan al lunes) y calendario oficial 2026–2027.</p>
+  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026), DDU 525 y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según leyes vigentes: 2.977 (feriados fijos), 19.668 (traslado al lunes de 29-jun y 12-oct: misma semana si cae mar/mié/jue, semana siguiente si cae viernes, sin traslado sáb/dom/lun), 20.299 (31-oct fijo), 21.357 (21-jun, sin traslado) y 20.983 (17-sep y 2-ene condicionales). Calendario verificado contra los feriados publicados de 2026 y 2027.</p>
   <p class="disclaimer">Herramienta informativa gratuita; no constituye asesoría legal. Los plazos se calculan en días hábiles desde el día siguiente al ingreso. La existencia y estado real de tu expediente debe verificarse en la DOM respectiva.</p>
 </footer>
 
@@ -142,6 +142,9 @@
 const WHATSAPP = "56975016114";
 
 /* ================= FERIADOS CHILENOS ================= */
+/* Normas: Ley 2.977 (feriados fijos), Ley 19.668 (traslado 29-jun y 12-oct),
+   Ley 20.148 (16-jul fijo), Ley 20.299 (31-oct fijo), Ley 21.357 (solsticio de
+   junio, Pueblos Indígenas — sin traslado), Ley 20.983 (17-sep y 2-ene condicionales). */
 function pascua(y){
   const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),
         g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
@@ -150,14 +153,31 @@ function pascua(y){
   return new Date(Date.UTC(y,mes-1,dia));
 }
 function d(y,m,dd){return new Date(Date.UTC(y,m-1,dd));}
+function dow(y,m,dd){return d(y,m,dd).getUTCDay();}
+/* Ley 19.668: martes/miércoles/jueves → lunes de la MISMA semana;
+   viernes → lunes de la semana siguiente; sábado/domingo/lunes → fecha original. */
+function trasladoLey19668(y,mes,dia){
+  const w=dow(y,mes,dia);
+  if(w===2||w===3||w===4) return d(y,mes,dia-(w-1)); // lunes misma semana
+  if(w===5) return d(y,mes,dia+3);                   // lunes semana siguiente
+  return d(y,mes,dia);                               // lunes, sábado o domingo
+}
 function feriados(y){
   const P=pascua(y), VP=new Date(P.getTime()-2*864e5), VS=new Date(P.getTime()-1*864e5);
-  const lun=(fecha)=>{ // feriado que cae midsemana se mueve al lunes (Ley 20.983)
-    const dow=fecha.getUTCDay(); return dow===0?d(y,fecha.getUTCMonth()+1,fecha.getUTCDate()+1):dow===1?fecha:d(y,fecha.getUTCMonth()+1,fecha.getUTCDate()+(8-dow));
-  };
   const l=[d(y,1,1),VP,VS,d(y,5,1),d(y,5,21),d(y,7,16),d(y,8,15),d(y,9,18),d(y,9,19),d(y,11,1),d(y,12,8),d(y,12,25)];
-  // feriados móviles al lunes: 21 jun (Pueblos Indígenas), 12 oct (Encuentro de Dos Mundos), 31 oct (Iglesias Evangélicas)
-  if(y>=2026){l.push(lun(d(y,6,21)),lun(d(y,10,12)),lun(d(y,10,31)));}
+  // Ley 19.668: 29-jun (San Pedro y San Pablo) y 12-oct (Encuentro de Dos Mundos)
+  l.push(trasladoLey19668(y,6,29),trasladoLey19668(y,10,12));
+  // Ley 21.357: Día Nacional de los Pueblos Indígenas = día del solsticio de invierno,
+  // SIN traslado (2026: dom 21-jun; 2027: lun 21-jun — verificado). El solsticio cae
+  // 20 o 21 de junio según el año: confirmar el calendario oficial cada año (2028+).
+  l.push(d(y,6,21));
+  // Ley 20.299: Día Nacional de las Iglesias Evangélicas — 31-oct fijo, sin traslado
+  l.push(d(y,10,31));
+  // Ley 20.983 condicionales:
+  // 17-sep feriado sólo si 18-sep es sábado Y 19-sep es domingo
+  if(dow(y,9,18)===6&&dow(y,9,19)===0) l.push(d(y,9,17));
+  // 2-ene feriado sólo si 1-ene es domingo
+  if(dow(y,1,1)===0) l.push(d(y,1,2));
   return l.map(x=>x.toISOString().slice(0,10));
 }
 const CACHE_FERIADOS={};
