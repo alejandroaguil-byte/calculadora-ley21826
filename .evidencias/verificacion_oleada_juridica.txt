@@ -1,0 +1,51 @@
+Verificación funcional Oleada Jurídica C1-C6 — Calculadora Ley 21.826
+
+=== C1-C3 y C2: permiso general 25 d.h., ingreso hábil 01-07-2026
+tipo=25 ingreso=2026-07-01
+Expediente: Permiso de construcción general · ingresado el miércoles 01 de julio de 2026
+miércoles 08 de julio de 2026
+Fin del examen de admisibilidad (5 días hábiles)VENTANA CRÍTICA
+Si la DOM no declara la inadmisibilidad con resolución fundada hasta esta fecha, tu solicitud queda acogida a trámite automáticamente.
+jueves 06 de agosto de 2026
+Vence el plazo de pronunciamiento de la DOM (25 días hábiles)SIN RESOLUCIÓN
+Si no hay permiso ni observaciones hasta aquí, PUEDES hacer valer el silencio administrativo negativo: requiere una presentación expresa ante la DOM manifestando que la solicitud se entienda rechazada (art. 118 inc. 4° LGUC)
+Los 40 días hábiles de resolución SEREMI corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo
+Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación
+
+=== C5: recepción definitiva con proyecto obra menor (15 d.h.)
+tipo=rec ingreso=2026-07-01 recTipo=15_om
+Expediente: Recepción definitiva · ingresado el miércoles 01 de julio de 2026
+miércoles 08 de julio de 2026
+Fin del examen de admisibilidad (5 días hábiles)VENTANA CRÍTICA
+Si la DOM no declara la inadmisibilidad con resolución fundada hasta esta fecha, tu solicitud queda acogida a trámite automáticamente.
+jueves 23 de julio de 2026
+Vence el plazo de pronunciamiento de la DOM (15 días hábiles)SIN RESOLUCIÓN
+Si no hay permiso ni observaciones hasta aquí, PUEDES hacer valer el silencio administrativo negativo: requiere una presentación expresa ante la DOM manifestando que la solicitud se entienda rechazada (art. 118 inc. 4° LGUC)
+Los 40 días hábiles de resolución SEREMI corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo
+Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación
+
+=== C4: ingreso anterior a vigencia 23-06-2026
+tipo=25 ingreso=2026-06-23
+Tu expediente se ingresó ANTES de la vigencia de la Ley 21.826 (24-06-2026): le aplican los plazos del régimen anterior — esta calculadora solo cubre el régimen nuevo (DDU 555, 2.2)
+Expediente: Permiso de construcción general · ingresado el martes 23 de junio de 2026
+miércoles 01 de julio de 2026
+Fin del examen de admisibilidad (5 días hábiles)VENTANA CRÍTICA
+Si la DOM no declara la inadmisibilidad con resolución fundada hasta esta fecha, tu solicitud queda acogida a trámite automáticamente.
+jueves 30 de julio de 2026
+Vence el plazo de pronunciamiento de la DOM (25 días hábiles)SIN RESOLUCIÓN
+Si no hay permiso ni observaciones hasta aquí, PUEDES hacer valer el silencio administrativo negativo: requiere una presentación expresa ante la DOM manifestando que la solicitud se entienda rechazada (art. 118 inc. 4° LGUC)
+Los 40 días hábiles de resolución SEREMI corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo
+Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación
+
+=== C6: ingreso sábado 01-08-2026
+tipo=25 ingreso=2026-08-01
+Tu ingreso fue en día inhábil: si la presentación fue electrónica, se entiende realizada el primer día hábil siguiente (Ley 19.880 art. 25) — los plazos se calculan desde el lunes/feriado siguiente
+Expediente: Permiso de construcción general · ingresado el sábado 01 de agosto de 2026 · cómputo desde lunes 03 de agosto de 2026
+lunes 10 de agosto de 2026
+Fin del examen de admisibilidad (5 días hábiles)VENTANA CRÍTICA
+Si la DOM no declara la inadmisibilidad con resolución fundada hasta esta fecha, tu solicitud queda acogida a trámite automáticamente.
+lunes 07 de septiembre de 2026
+Vence el plazo de pronunciamiento de la DOM (25 días hábiles)SIN RESOLUCIÓN
+Si no hay permiso ni observaciones hasta aquí, PUEDES hacer valer el silencio administrativo negativo: requiere una presentación expresa ante la DOM manifestando que la solicitud se entienda rechazada (art. 118 inc. 4° LGUC)
+Los 40 días hábiles de resolución SEREMI corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo
+Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación

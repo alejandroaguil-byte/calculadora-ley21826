@@ -45,6 +45,8 @@
   .etapa .dtexto small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
   .alerta{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:8px;vertical-align:1px}
   .a-ok{background:var(--ok-soft);color:var(--ok)} .a-warn{background:var(--warn-soft);color:var(--warn)}
+  .aviso-info{margin-top:14px;padding:12px 14px;border-radius:8px;background:var(--accent-soft);border:1px solid #cfe3f2;font-size:13.5px}
+  .aviso-warn{margin-bottom:14px;padding:12px 14px;border-radius:8px;background:var(--warn-soft);border:1px solid #f3dfc2;font-size:13.5px;color:var(--warn)}
   .whatsapp{margin-top:22px;padding:16px;background:var(--warn-soft);border:1px solid #f3dfc2;border-radius:var(--radius);font-size:14px}
   .whatsapp b{color:var(--warn)}
   .whatsapp .btn{margin-top:10px;font-size:14px;padding:10px 20px}
@@ -86,8 +88,19 @@
           <option value="30">Carga ≥ 1.000 personas + revisor independiente</option>
           <option value="15_om">Obra menor</option>
           <option value="15_fu">Autorización de fusión</option>
-          <option value="rec">Recepción definitiva (parcial o total)</option>
+          <option value="rec">Recepción definitiva (usa el plazo del permiso asociado)</option>
         </select>
+        <div class="field" id="recField" style="display:none;margin-top:14px;margin-bottom:0">
+          <label for="recTipo">Característica del proyecto asociado</label>
+          <select id="recTipo">
+            <option value="25">Permiso de construcción — general (25 d.h.)</option>
+            <option value="15">Permiso con informe favorable de revisor independiente (15 d.h.)</option>
+            <option value="50">Proyecto con carga de ocupación ≥ 1.000 personas (50 d.h.)</option>
+            <option value="30">Carga ≥ 1.000 personas + revisor independiente (30 d.h.)</option>
+            <option value="15_om">Obra menor (15 d.h.)</option>
+            <option value="15_fu">Autorización de fusión (15 d.h.)</option>
+          </select>
+        </div>
       </div>
       <div class="field">
         <label for="ingreso">Fecha de ingreso ante la DOM</label>
@@ -126,11 +139,11 @@
       </tbody>
     </table>
   </div>
-  <p class="hint" style="margin-top:12px">Reglas clave: si la DOM <b>no declara la inadmisibilidad dentro de los 5 días hábiles</b>, la solicitud se entiende acogida a trámite. Si vence el plazo de pronunciamiento <b>sin resolución</b>, opera el silencio administrativo y puedes reclamar ante la SEREMI de Vivienda y Urbanismo, que debe resolver fundadamente en 40 días hábiles dentro del marco de lo pedido.</p>
+  <p class="hint" style="margin-top:12px">Reglas clave: si la DOM <b>no declara la inadmisibilidad dentro de los 5 días hábiles</b>, la solicitud se entiende acogida a trámite. Si vence el plazo de pronunciamiento <b>sin resolución</b>, puedes hacer valer el silencio administrativo negativo mediante presentación expresa ante la DOM (art. 118 inc. 4° LGUC) y reclamar ante la SEREMI de Vivienda y Urbanismo, que debe resolver fundadamente en 40 días hábiles dentro del marco de lo pedido.</p>
 </section>
 
 <footer>
-  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026), DDU 525 y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según leyes vigentes: 2.977 (feriados fijos), 19.668 (traslado al lunes de 29-jun y 12-oct: misma semana si cae mar/mié/jue, semana siguiente si cae viernes, sin traslado sáb/dom/lun), 20.299 (31-oct fijo), 21.357 (21-jun, sin traslado) y 20.983 (17-sep y 2-ene condicionales). Calendario verificado contra los feriados publicados de 2026 y 2027.</p>
+  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026), LGUC arts. 118, 118 bis y 190, Ley N° 19.880 art. 25, DDU 525 y DDU 555 (2.2 y 3.3.1), y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según leyes vigentes: 2.977 (feriados fijos), 19.668 (traslado al lunes de 29-jun y 12-oct: misma semana si cae mar/mié/jue, semana siguiente si cae viernes, sin traslado sáb/dom/lun), 20.299 (31-oct fijo), 21.357 (21-jun, sin traslado) y 20.983 (17-sep y 2-ene condicionales). Calendario verificado contra los feriados publicados de 2026 y 2027.</p>
   <p class="disclaimer">Herramienta informativa gratuita; no constituye asesoría legal. Los plazos se calculan en días hábiles desde el día siguiente al ingreso. La existencia y estado real de tu expediente debe verificarse en la DOM respectiva.</p>
 </footer>
 
@@ -204,18 +217,33 @@ const PARAMS={
   "30":   {plazo:30, rec:false, label:"Carga ≥ 1.000 + revisor independiente"},
   "15_om":{plazo:15, rec:true,  label:"Obra menor"},
   "15_fu":{plazo:15, rec:true,  label:"Autorización de fusión"},
-  "rec":  {plazo:25, rec:false, label:"Recepción definitiva (plazo según art. 118 — aquí general; si tu proyecto califica a 15/50/30, calcula con esa opción)"}
+  "rec":  {plazo:25, rec:false, label:"Recepción definitiva"}
 };
+function primerHabil(iso){ // Ley 19.880 art. 25: ingreso electrónico en inhábil se entiende realizado el primer día hábil siguiente
+  let f=new Date(iso+"T00:00:00Z");
+  while(!esHabil(f.toISOString().slice(0,10))) f.setUTCDate(f.getUTCDate()+1);
+  return f.toISOString().slice(0,10);
+}
 function calcular(){
   const tipoSel=document.getElementById("tipo").value;
-  const ingreso=document.getElementById("ingreso").value;
-  if(!ingreso){ alert("Selecciona la fecha de ingreso del expediente."); return; }
-  const P=PARAMS[tipoSel];
+  const ingresoRaw=document.getElementById("ingreso").value;
+  if(!ingresoRaw){ alert("Selecciona la fecha de ingreso del expediente."); return; }
+  const ingreso=primerHabil(ingresoRaw);
+  const ingresoInhabil=ingreso!==ingresoRaw;
+  const tipoBase=tipoSel==="rec" ? document.getElementById("recTipo").value : tipoSel;
+  const P=Object.assign({},PARAMS[tipoSel],{plazo:PARAMS[tipoBase].plazo});
   const fAdm=sumaHabiles(ingreso,5);          // admisibilidad 5 d.h.
   const fDom=sumaHabiles(ingreso,P.plazo);    // pronunciamiento
-  const fSer=sumaHabiles(fDom,40);            // SEREMI resuelve reclamación en 40 d.h.
+  const avisoPrevio=ingreso<"2026-06-24"
+    ? `<div class="aviso-warn">Tu expediente se ingresó ANTES de la vigencia de la Ley 21.826 (24-06-2026): le aplican los plazos del régimen anterior — esta calculadora solo cubre el régimen nuevo (DDU 555, 2.2)</div>`
+    : "";
+  const avisoInhabil=ingresoInhabil
+    ? `<div class="aviso-info">Tu ingreso fue en día inhábil: si la presentación fue electrónica, se entiende realizada el primer día hábil siguiente (Ley 19.880 art. 25) — los plazos se calculan desde el lunes/feriado siguiente</div>`
+    : "";
   const html=`
-    <div class="res-head">Expediente: <b>${P.label}</b> · ingresado el <b>${fechaBonita(ingreso)}</b></div>
+    ${avisoPrevio}
+    ${avisoInhabil}
+    <div class="res-head">Expediente: <b>${P.label}</b> · ingresado el <b>${fechaBonita(ingresoRaw)}</b>${ingresoInhabil?` · cómputo desde <b>${fechaBonita(ingreso)}</b>`:""}</div>
     <div class="etapa">
       <div class="fecha">${fechaBonita(fAdm)}</div>
       <div class="dtexto"><b>Fin del examen de admisibilidad (5 días hábiles)</b><span class="alerta a-warn">VENTANA CRÍTICA</span>
@@ -223,20 +251,20 @@ function calcular(){
     </div>
     <div class="etapa">
       <div class="fecha">${fechaBonita(fDom)}</div>
-      <div class="dtexto"><b>Vence el plazo de pronunciamiento de la DOM (${P.plazo} días hábiles)</b><span class="alerta a-ok">SILENCIO</span>
-      <small>Si no hay permiso ni observaciones hasta aquí, opera el silencio administrativo: puedes requerir el pronunciamiento y/o iniciar la reclamación.</small></div>
+      <div class="dtexto"><b>Vence el plazo de pronunciamiento de la DOM (${P.plazo} días hábiles)</b><span class="alerta a-ok">SIN RESOLUCIÓN</span>
+      <small>Si no hay permiso ni observaciones hasta aquí, PUEDES hacer valer el silencio administrativo negativo: requiere una presentación expresa ante la DOM manifestando que la solicitud se entienda rechazada (art. 118 inc. 4° LGUC)</small></div>
     </div>
-    <div class="etapa">
-      <div class="fecha">${fechaBonita(fSer)}</div>
-      <div class="dtexto"><b>SEREMI debe resolver una reclamación en 40 días hábiles</b>
-      <small>Si reclamas (por inadmisibilidad, resolución adversa o silencio) a partir de ${fechaBonita(fDom)}, la SEREMI de Vivienda y Urbanismo debe resolver fundadamente dentro del marco de lo pedido en 40 días hábiles.</small></div>
-    </div>`;
+    <div class="aviso-info">Los 40 días hábiles de resolución SEREMI corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo</div>
+    <div class="aviso-info">Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación</div>`;
   document.getElementById("resCard").innerHTML=html;
   document.getElementById("resultado").style.display="block";
   refrescarCTA();
   document.getElementById("resultado").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function usarEjemplo(){ document.getElementById("ingreso").value=new Date().toISOString().slice(0,10); calcular(); }
+function toggleRec(){ document.getElementById("recField").style.display=document.getElementById("tipo").value==="rec"?"block":"none"; }
+document.getElementById("tipo").addEventListener("change",toggleRec);
+toggleRec();
 document.getElementById("calcBtn").addEventListener("click",calcular);
 document.getElementById("ingreso").addEventListener("keydown",e=>{if(e.key==="Enter")calcular();});
 /* CTA: enlaces reales con href de wa.me (no window.open — los bloqueadores de popup los frenan).
