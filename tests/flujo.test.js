@@ -114,9 +114,9 @@ check("(b) resultado 15 d.h. muestra 15 días hábiles de pronunciamiento",
 setCalc("permiso_carga_mayor_revisor", "2026-07-01", "");
 check("(b) tipo 30 d.h. también incluye la advertencia inline", els.resCard.innerHTML.includes(AVISO));
 
-// (c) fila SEREMI del régimen anterior dice «hábiles»
-const filaM10 = "40 días hábiles (LGUC art. 118 bis letra f, régimen anterior)";
-check("(c) fila M10 SEREMI régimen anterior dice 40 días hábiles", html.includes(filaM10));
+// (c) H1: tabla comparativa de 1 fila y nota interna eliminadas; referencia mantiene 40 días hábiles SEREMI
+check("(c/H1) sin tabla comparativa de 1 fila ni nota interna; referencia mantiene 40 días hábiles SEREMI",
+  !html.includes("no se verificaron en esta revisión") && !html.includes("<table>") && html.includes("40 días hábiles dentro del marco de lo pedido"));
 check("(c) sin el texto erróneo «40 días corridos ... anterior»",
   !html.includes("40 días corridos (LGUC art. 118 bis letra f anterior)"));
 check("(c) sin tachado en la celda del régimen anterior SEREMI",
