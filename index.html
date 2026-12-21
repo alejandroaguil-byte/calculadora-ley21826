@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de plazos Ley 21.826 — Cuántos días hábiles tiene la DOM en 2026</title>
+<meta name="description" content="Calcula gratis los plazos de tu expediente de edificación según la Ley 21.826: admisibilidad de 5 días hábiles, pronunciamiento de la DOM (25, 15, 50 o 30 días hábiles) y reclamación ante la SEREMI (40 días hábiles), en días hábiles chilenos con feriados.">
+<style>
+  :root{
+    --ink:#1a2332; --paper:#fafbfc; --card:#ffffff; --line:#e4e8ee;
+    --muted:#5a6b80; --accent:#0e5c8a; --accent-soft:#eaf3f9;
+    --warn:#b45309; --warn-soft:#fef3e2; --ok:#0f766e; --ok-soft:#e8f5f3;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--paper);color:var(--ink);line-height:1.55}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px 60px}
+  header.hero{padding:56px 0 40px;border-bottom:1px solid var(--line)}
+  .kicker{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+  h1{font-size:clamp(28px,4.5vw,40px);line-height:1.15;letter-spacing:-.02em;max-width:640px}
+  .sub{margin-top:14px;font-size:17px;color:var(--muted);max-width:600px}
+  .badge-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .badge{font-size:12.5px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:5px 12px;border-radius:99px}
+  section{margin-top:44px}
+  h2{font-size:22px;letter-spacing:-.01em;margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:0 1px 2px rgba(16,32,54,.04)}
+  .field{margin-bottom:18px}
+  label{display:block;font-size:13.5px;font-weight:600;margin-bottom:6px}
+  select,input[type=date]{width:100%;padding:10px 12px;font-size:15px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:inherit}
+  select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:620px){.grid2{grid-template-columns:1fr}}
+  .btn{display:inline-block;background:var(--accent);color:#fff;font-weight:600;font-size:15px;padding:12px 26px;border:none;border-radius:8px;cursor:pointer;font-family:inherit}
+  .btn:hover{filter:brightness(1.08)}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+  /* resultados */
+  #resultado{display:none;margin-top:26px}
+  .res-head{font-size:14px;color:var(--muted);margin-bottom:14px}
+  .res-head b{color:var(--ink)}
+  .etapa{display:flex;gap:14px;padding:14px 0;border-top:1px dashed var(--line)}
+  .etapa:first-of-type{border-top:none}
+  .etapa .fecha{min-width:118px;font-weight:700;font-size:14.5px;color:var(--accent)}
+  .etapa .dtexto{font-size:14.5px}
+  .etapa .dtexto b{font-weight:700}
+  .etapa .dtexto small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px}
+  .alerta{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;margin-left:8px;vertical-align:1px}
+  .a-ok{background:var(--ok-soft);color:var(--ok)} .a-warn{background:var(--warn-soft);color:var(--warn)}
+  .whatsapp{margin-top:22px;padding:16px;background:var(--warn-soft);border:1px solid #f3dfc2;border-radius:var(--radius);font-size:14px}
+  .whatsapp b{color:var(--warn)}
+  .whatsapp .btn{margin-top:10px;font-size:14px;padding:10px 20px}
+  /* tabla plazos */
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+  th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+  td.num{font-weight:700;white-space:nowrap;color:var(--accent)}
+  .antiguo{color:var(--muted);text-decoration:line-through;font-weight:400}
+  footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  footer a{color:var(--accent)}
+  .disclaimer{margin-top:10px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="kicker">Herramienta gratuita · Ley 21.826</div>
+  <h1>Calculadora de plazos de tramitación ante la DOM</h1>
+  <p class="sub">Ingresa la fecha de ingreso de tu expediente y el tipo de trámite. Te calculamos los vencimientos clave en <b>días hábiles chilenos</b> — con feriados — según la nueva Ley 21.826, vigente desde el 24 de junio de 2026.</p>
+  <div class="badge-row">
+    <span class="badge">Admisibilidad: 5 d.h.</span>
+    <span class="badge">Pronunciamiento DOM: 15–50 d.h.</span>
+    <span class="badge">Reclamación SEREMI: 40 d.h.</span>
+  </div>
+</header>
+
+<section>
+  <h2>1. Tu expediente</h2>
+  <div class="card">
+    <div class="grid2">
+      <div class="field">
+        <label for="tipo">Tipo de trámite</label>
+        <select id="tipo">
+          <option value="25">Permiso de construcción — general</option>
+          <option value="15">Permiso con informe favorable de revisor independiente</option>
+          <option value="50">Proyecto con carga de ocupación ≥ 1.000 personas</option>
+          <option value="30">Carga ≥ 1.000 personas + revisor independiente</option>
+          <option value="15_om">Obra menor</option>
+          <option value="15_fu">Autorización de fusión</option>
+          <option value="rec">Recepción definitiva (parcial o total)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="ingreso">Fecha de ingreso ante la DOM</label>
+        <input type="date" id="ingreso">
+      </div>
+    </div>
+    <button class="btn" id="calcBtn">Calcular vencimientos</button>
+    <div class="hint" id="hintRapido">Ejemplo rápido: <a href="#" onclick="usarEjemplo();return false">cargar expediente de ejemplo (ingresado hoy)</a></div>
+  </div>
+
+  <div id="resultado">
+    <h2 style="margin-top:30px">2. Vencimientos de tu expediente</h2>
+    <div class="card" id="resCard"></div>
+    <div class="whatsapp" id="ctaBox">
+      <b>¿Y después?</b> Este expediente lleva semanas de correos, llamadas a la DOM y planillas Excel que se desactualizan. Estamos construyendo el sistema que registra todos tus expedientes en un solo pipeline y <b>te avisa automáticamente</b> (WhatsApp o correo) cuando una ventana legal se cierra: vencimiento de admisibilidad, pronunciamiento, silencio administrativo y reclamación.
+      <br><button class="btn" id="ctaBtn">Quiero que me avisen de mi expediente →</button>
+      <div class="hint">Sin costo por la lista de espera. Solo arquitectos y gestores que tramitan habitualmente.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Referencia: plazos nuevo régimen vs. régimen anterior</h2>
+  <div class="card" style="padding:8px 16px">
+    <table>
+      <thead><tr><th>Materia</th><th>Antes (corridos)</th><th>Ley 21.826 (hábiles)</th></tr></thead>
+      <tbody>
+        <tr><td>Admisibilidad (revisión inicial)</td><td class="antiguo">—</td><td class="num">5 días hábiles</td></tr>
+        <tr><td>Permiso de construcción — general</td><td class="antiguo">30 días corridos</td><td class="num">25 d.h.</td></tr>
+        <tr><td>Permiso + revisor independiente</td><td class="antiguo">la mitad (Ley 21.718)</td><td class="num">15 d.h.</td></tr>
+        <tr><td>Carga de ocupación ≥ 1.000 personas</td><td class="antiguo">60 días corridos</td><td class="num">50 d.h.</td></tr>
+        <tr><td>Carga ≥ 1.000 + revisor independiente</td><td class="antiguo">la mitad</td><td class="num">30 d.h.</td></tr>
+        <tr><td>Obras menores</td><td class="antiguo">15 días corridos</td><td class="num">15 d.h.</td></tr>
+        <tr><td>Autorizaciones de fusión</td><td class="antiguo">sin plazo expreso</td><td class="num">15 d.h.</td></tr>
+        <tr><td>Reclamación ante SEREMI (resolución)</td><td class="antiguo">—</td><td class="num">40 d.h.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint" style="margin-top:12px">Reglas clave: si la DOM <b>no declara la inadmisibilidad dentro de los 5 días hábiles</b>, la solicitud se entiende acogida a trámite. Si vence el plazo de pronunciamiento <b>sin resolución</b>, opera el silencio administrativo y puedes reclamar ante la SEREMI de Vivienda y Urbanismo, que debe resolver fundadamente en 40 días hábiles dentro del marco de lo pedido.</p>
+</section>
+
+<footer>
+  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026), DDU 525 y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según Ley 20.983 (feriados que caen midsemana se pasan al lunes) y calendario oficial 2026–2027.</p>
+  <p class="disclaimer">Herramienta informativa gratuita; no constituye asesoría legal. Los plazos se calculan en días hábiles desde el día siguiente al ingreso. La existencia y estado real de tu expediente debe verificarse en la DOM respectiva.</p>
+</footer>
+
+</div>
+
+<script>
+/* ================= CONFIGURACIÓN ================= */
+/* WhatsApp de contacto para el CTA de la lista de espera */
+const WHATSAPP = "56975016114";
+
+/* ================= FERIADOS CHILENOS ================= */
+function pascua(y){
+  const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),
+        g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
+        l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+        mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;
+  return new Date(Date.UTC(y,mes-1,dia));
+}
+function d(y,m,dd){return new Date(Date.UTC(y,m-1,dd));}
+function feriados(y){
+  const P=pascua(y), VP=new Date(P.getTime()-2*864e5), VS=new Date(P.getTime()-1*864e5);
+  const lun=(fecha)=>{ // feriado que cae midsemana se mueve al lunes (Ley 20.983)
+    const dow=fecha.getUTCDay(); return dow===0?d(y,fecha.getUTCMonth()+1,fecha.getUTCDate()+1):dow===1?fecha:d(y,fecha.getUTCMonth()+1,fecha.getUTCDate()+(8-dow));
+  };
+  const l=[d(y,1,1),VP,VS,d(y,5,1),d(y,5,21),d(y,7,16),d(y,8,15),d(y,9,18),d(y,9,19),d(y,11,1),d(y,12,8),d(y,12,25)];
+  // feriados móviles al lunes: 21 jun (Pueblos Indígenas), 12 oct (Encuentro de Dos Mundos), 31 oct (Iglesias Evangélicas)
+  if(y>=2026){l.push(lun(d(y,6,21)),lun(d(y,10,12)),lun(d(y,10,31)));}
+  return l.map(x=>x.toISOString().slice(0,10));
+}
+const CACHE_FERIADOS={};
+function feriadosDe(y){ if(!CACHE_FERIADOS[y]) CACHE_FERIADOS[y]=feriados(y); return CACHE_FERIADOS[y]; }
+function esFeriado(iso){ const y=+iso.slice(0,4); return feriadosDe(y).includes(iso)||feriadosDe(y+1).includes(iso)||feriadosDe(y-1).includes(iso); }
+function esHabil(iso){ const dt=new Date(iso+"T00:00:00Z"), dow=dt.getUTCDay(); return dow!==0&&dow!==6&&!esFeriado(iso); }
+function sumaHabiles(isoInicio,n){ // plazos corren desde el día siguiente al ingreso
+  let f=new Date(isoInicio+"T00:00:00Z"), rest=n;
+  while(rest>0){ f.setUTCDate(f.getUTCDate()+1); if(esHabil(f.toISOString().slice(0,10))) rest--; }
+  return f.toISOString().slice(0,10);
+}
+function fechaBonita(iso){
+  const [y,m,dd]=iso.split("-"); const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  const dt=new Date(iso+"T00:00:00Z");
+  return `${DIAS[dt.getUTCDay()]} ${dd} de ${MESES[+m-1]} de ${y}`;
+}
+
+/* ================= LÓGICA PRINCIPAL ================= */
+const PARAMS={
+  "25":   {plazo:25, rec:false, label:"Permiso de construcción general"},
+  "15":   {plazo:15, rec:false, label:"Permiso con revisor independiente"},
+  "50":   {plazo:50, rec:false, label:"Carga ≥ 1.000 personas"},
+  "30":   {plazo:30, rec:false, label:"Carga ≥ 1.000 + revisor independiente"},
+  "15_om":{plazo:15, rec:true,  label:"Obra menor"},
+  "15_fu":{plazo:15, rec:true,  label:"Autorización de fusión"},
+  "rec":  {plazo:25, rec:false, label:"Recepción definitiva (plazo según art. 118 — aquí general; si tu proyecto califica a 15/50/30, calcula con esa opción)"}
+};
+function calcular(){
+  const tipoSel=document.getElementById("tipo").value;
+  const ingreso=document.getElementById("ingreso").value;
+  if(!ingreso){ alert("Selecciona la fecha de ingreso del expediente."); return; }
+  const P=PARAMS[tipoSel];
+  const fAdm=sumaHabiles(ingreso,5);          // admisibilidad 5 d.h.
+  const fDom=sumaHabiles(ingreso,P.plazo);    // pronunciamiento
+  const fSer=sumaHabiles(fDom,40);            // SEREMI resuelve reclamación en 40 d.h.
+  const html=`
+    <div class="res-head">Expediente: <b>${P.label}</b> · ingresado el <b>${fechaBonita(ingreso)}</b></div>
+    <div class="etapa">
+      <div class="fecha">${fechaBonita(fAdm)}</div>
+      <div class="dtexto"><b>Fin del examen de admisibilidad (5 días hábiles)</b><span class="alerta a-warn">VENTANA CRÍTICA</span>
+      <small>Si la DOM no declara la inadmisibilidad con resolución fundada hasta esta fecha, tu solicitud queda <b>acogida a trámite</b> automáticamente.</small></div>
+    </div>
+    <div class="etapa">
+      <div class="fecha">${fechaBonita(fDom)}</div>
+      <div class="dtexto"><b>Vence el plazo de pronunciamiento de la DOM (${P.plazo} días hábiles)</b><span class="alerta a-ok">SILENCIO</span>
+      <small>Si no hay permiso ni observaciones hasta aquí, opera el silencio administrativo: puedes requerir el pronunciamiento y/o iniciar la reclamación.</small></div>
+    </div>
+    <div class="etapa">
+      <div class="fecha">${fechaBonita(fSer)}</div>
+      <div class="dtexto"><b>SEREMI debe resolver una reclamación en 40 días hábiles</b>
+      <small>Si reclamas (por inadmisibilidad, resolución adversa o silencio) a partir de ${fechaBonita(fDom)}, la SEREMI de Vivienda y Urbanismo debe resolver fundadamente dentro del marco de lo pedido en 40 días hábiles.</small></div>
+    </div>`;
+  document.getElementById("resCard").innerHTML=html;
+  document.getElementById("resultado").style.display="block";
+  document.getElementById("resultado").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function usarEjemplo(){ document.getElementById("ingreso").value=new Date().toISOString().slice(0,10); calcular(); }
+document.getElementById("calcBtn").addEventListener("click",calcular);
+document.getElementById("ingreso").addEventListener("keydown",e=>{if(e.key==="Enter")calcular();});
+document.getElementById("ctaBtn").addEventListener("click",()=>{
+  const t=document.getElementById("tipo").value, f=document.getElementById("ingreso").value;
+  const msg=`Hola! Vi la calculadora de plazos de la Ley 21.826 y quiero que me avisen automáticamente de mi expediente (${PARAMS[t]?PARAMS[t].label:t}, ingresado ${f||"por confirmar"}).`;
+  const url=WHATSAPP
+    ? `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`
+    : `mailto:?subject=${encodeURIComponent("Lista de espera: alertas de plazos DOM")}&body=${encodeURIComponent(msg)}`;
+  window.open(url,"_blank");
+});
+</script>
+</body>
+</html>
