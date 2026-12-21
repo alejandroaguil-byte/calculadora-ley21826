@@ -22,3 +22,16 @@ jobs:
           grep -q 'id="ctaDirecto"' index.html || { echo "FAIL: enlace directo de fallback ausente"; exit 1; }
           if grep -q 'window\.open(' index.html; then echo "FAIL: window.open prohibido (bloqueadores de popup)"; exit 1; fi
           echo "OK: HTML con CTA correcto"
+      - name: Verificar correcciones oleada jurídica (C1-C6)
+        run: |
+          grep -Fq 'Los 40 días hábiles de resolución SEREMI corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo' index.html || { echo "FAIL C1: nota informativa SEREMI ausente"; exit 1; }
+          grep -Fq 'Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación' index.html || { echo "FAIL C2: nota de plazo para reclamo ausente"; exit 1; }
+          grep -Fq 'SIN RESOLUCIÓN' index.html || { echo "FAIL C3: sello SIN RESOLUCIÓN ausente"; exit 1; }
+          grep -Fq 'PUEDES hacer valer el silencio administrativo negativo: requiere una presentación expresa ante la DOM' index.html || { echo "FAIL C3: texto de silencio negativo ausente"; exit 1; }
+          if grep -Fq '>SILENCIO<' index.html; then echo "FAIL C3: sello SILENCIO antiguo todavía presente"; exit 1; fi
+          grep -Fq 'Tu expediente se ingresó ANTES de la vigencia de la Ley 21.826 (24-06-2026)' index.html || { echo "FAIL C4: advertencia pre-vigencia ausente"; exit 1; }
+          grep -Fq 'Característica del proyecto asociado' index.html || { echo "FAIL C5: sub-select de recepción definitiva ausente"; exit 1; }
+          grep -Fq 'Tu ingreso fue en día inhábil: si la presentación fue electrónica, se entiende realizada el primer día hábil siguiente (Ley 19.880 art. 25)' index.html || { echo "FAIL C6: aviso de ingreso inhábil ausente"; exit 1; }
+          grep -Fq 'primerHabil' index.html || { echo "FAIL C6: normalización del ingreso ausente"; exit 1; }
+          if grep -Fq 'SEREMI debe resolver una reclamación en 40 días hábiles' index.html; then echo "FAIL C1: tercera fila calculada de SEREMI todavía presente"; exit 1; fi
+          echo "OK: correcciones jurídicas C1-C6 presentes"
