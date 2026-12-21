@@ -1,0 +1,84 @@
+Verificación oleada técnica/producto — rama fix/oleada-tecnica
+Fecha: 2026-12-21 (America/Santiago, UTC-3)
+
+1) Tests del motor de días hábiles (sin cambios en tests/fechas.test.js)
+$ node tests/fechas.test.js
+...
+53 passed, 0 failed
+exit=0
+
+2) Simulación local de los pasos de CI (.github/workflows/ci.yml)
+[0] Verificar contenido crítico del HTML: OK: HTML con CTA correcto
+[0] Verificar correcciones oleada jurídica (C1-C6): OK: correcciones jurídicas C1-C6 presentes
+[0] Verificar oleada de feriados (C7-C10): OK: oleada de feriados C7-C10 presente
+[0] Verificar oleada técnica/producto (M1-M9, m1-m4): OK: oleada técnica/producto M1-M9, m1-m4 presente
+CI LOCAL OK
+Sintaxis JS: JS syntax OK (new Function sobre el <script> extraído)
+
+3) Verificación funcional en Chromium headless (file:///.../index.html)
+
+Carga inicial:
+- #resultado display:none
+- #resultado role=region, aria-live=polite
+- ctaBtn = https://wa.me/56975016114?text=... lista de espera ... (sin fecha aún)
+- ctaDirecto = https://wa.me/56975016114 (sin ?text)
+- hrefsDiffer = true
+- ctaBtn texto = "Unirme a la lista de espera de alertas →"
+- ctaDirecto texto = "Abrir WhatsApp directo (sin mensaje prellenado)"
+
+Cálculo normal (tipo 25, ingreso 2026-07-01):
+- #resultado display:block
+- Encabezado: "Expediente: Permiso de construcción general · ingresado el miércoles 01 de julio de 2026"
+- activeElement.id = resultado; tabindex="-1"; focus({preventScroll:true}) aplicado
+- Error fecha display:none
+- CTA decodificado: "Hola! Vi la calculadora de plazos de la Ley 21.826. Quiero unirme a la lista de espera del sistema de alertas de plazos (todavía en construcción) para mi expediente (Permiso de construcción general, ingresado 2026-07-01)."
+- ctaBtn.href !== ctaDirecto.href
+
+M1/M6 — invalidación y CTA:
+- Antes de editar: #resultado display:block
+- Cambiar #tipo a 50 (change): #resultado display:none; CTA = "... (Carga ≥ 1.000 personas, ingresado 2026-07-01)"
+- Cambiar #ingreso a 2026-08-15 (input): #resultado display:none; CTA = "... (Carga ≥ 1.000 personas, ingresado 2026-08-15)"
+- Recalcular: #resultado display:block; encabezado "Expediente: Carga ≥ 1.000 personas · ingresado el sábado 15 de agosto de 2026 · cómputo desde lunes 17 de agosto de 2026"
+- Cambiar #region a chillan (change): #resultado display:none; recalcular aplica "territorio: Chillán y Chillán Viejo (20-ago, Ley 20.768)"
+
+M5 — fecha civil de Santiago (fechas fijas, hora Chile):
+- 2026-12-22T00:30:00Z -> 2026-12-21 OK (verano UTC-3)
+- 2026-07-15T01:30:00Z -> 2026-07-14 OK (invierno UTC-4)
+- 2026-12-21T03:00:00Z -> 2026-12-21 OK
+- 2026-12-21T02:59:59Z -> 2026-12-20 OK
+En navegador (día de la corrida): Intl en-CA America/Santiago = 2026-12-21; usarEjemplo() dejó #ingreso = 2026-12-21.
+
+M7 — ejemplo:
+- Ejemplo activo: #resultado display:block; CTA decodificado = "... Quiero unirme a la lista de espera del sistema de alertas de plazos (todavía en construcción) para mi expediente de EJEMPLO (ingresado 2026-12-21)."
+- Editar #ingreso a 2026-07-01 (input): #resultado display:none; CTA = "... para mi expediente (Permiso de construcción general, ingresado 2026-07-01)." (sin EJEMPLO)
+
+m1 — enlace alternativo:
+- ctaDirecto.href = https://wa.me/56975016114 (sin mensaje prellenado)
+- ctaBtn.href = https://wa.me/56975016114?text=...
+- hrefsDiffer = true
+
+m2 — Recepción definitiva:
+- option rec textContent = "Recepción definitiva"
+- PARAMS.rec.label = "Recepción definitiva"
+- PARAMS.rec.desc = "El plazo de la recepción definitiva sigue al del permiso asociado (art. 118 LGUC): elige la característica del proyecto arriba."
+- Al elegir rec: #recField display:block; #tipoHint display:block con el texto de desc
+- Con recTipo=15 e ingreso 2026-07-01:
+  - Encabezado: "Expediente: Recepción definitiva · ingresado el miércoles 01 de julio de 2026"
+  - Plazo mostrado: 15 días hábiles
+  - "#resCard" no contiene "aquí general" ni "si tu proyecto califica"
+  - CTA no contiene "aquí general" ni "si tu proyecto califica"; label corto "Recepción definitiva, ingresado 2026-07-01"
+
+m3 — límites de fecha:
+- 2025-12-31: resultado display:none; #errorFecha display:block; aria-live=assertive; texto exacto "Fecha fuera del rango verificado por esta calculadora (2026–2035)"
+- 2036-01-01: igual
+- 9999-12-30: igual
+- 10000-01-01 (input lo acepta): sin excepción (throwMsg=null); error visible con mismo texto; resultado display:none
+- 2026-07-01: resultado display:block; error display:none y texto vacío
+- 2035-12-30: resultado display:block (año 2035 aceptado)
+
+m4 — prefers-reduced-motion:
+- matchMedia reduce=true -> scrollIntoView recibió {behavior:"auto", block:"start"}
+- matchMedia reduce=false -> scrollIntoView recibió {behavior:"smooth", block:"start"}
+
+4) Cadenas prohibidas verificadas ausentes en index.html:
+- "aquí general" / "si tu proyecto califica" / "Quiero que me avisen de mi expediente" / new Date().toISOString en usarEjemplo: NINGUNO

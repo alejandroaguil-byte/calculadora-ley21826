@@ -49,3 +49,16 @@ jobs:
           grep -Fq '2028:20' index.html || { echo "FAIL C10: solsticio 2028 = 20-jun ausente en la tabla"; exit 1; }
           grep -Fq 'aa.usno.navy.mil/api/seasons' index.html || { echo "FAIL C10: fuente USNO ausente"; exit 1; }
           echo "OK: oleada de feriados C7-C10 presente"
+      - name: Verificar oleada técnica/producto (M1-M9, m1-m4)
+        run: |
+          grep -Fq 'role="region" aria-live="polite"' index.html || { echo "FAIL M9: región aria-live para resultados ausente"; exit 1; }
+          grep -Fq 'id="errorFecha"' index.html || { echo "FAIL m3: contenedor de error de fecha ausente"; exit 1; }
+          grep -Fq 'Fecha fuera del rango verificado por esta calculadora (2026–2035)' index.html || { echo "FAIL m3: mensaje de rango de fechas ausente"; exit 1; }
+          grep -Fq 'Unirme a la lista de espera de alertas →' index.html || { echo "FAIL M8: texto del CTA principal ausente"; exit 1; }
+          grep -Fq 'Abrir WhatsApp directo (sin mensaje prellenado)' index.html || { echo "FAIL m1: enlace alternativo sin mensaje prellenado ausente"; exit 1; }
+          grep -Fq 'https://wa.me/56975016114' index.html || { echo "FAIL m1: href base de WhatsApp ausente"; exit 1; }
+          grep -Fq 'expediente de EJEMPLO' index.html || { echo "FAIL M7: marca de ejemplo en mensaje ausente"; exit 1; }
+          grep -Fq 'prefers-reduced-motion' index.html || { echo "FAIL m4: respeto de prefers-reduced-motion ausente"; exit 1; }
+          grep -Fq 'America/Santiago' index.html || { echo "FAIL M5: fecha civil de Santiago ausente"; exit 1; }
+          grep -Fq 'desc:' index.html || { echo "FAIL m2: atributo desc de recepción definitiva ausente"; exit 1; }
+          echo "OK: oleada técnica/producto M1-M9, m1-m4 presente"
