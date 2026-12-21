@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Calculadora de plazos Ley 21.826 — Cuántos días hábiles tiene la DOM en 2026</title>
-<meta name="description" content="Calcula gratis los plazos de tu expediente de edificación según la Ley 21.826: admisibilidad de 5 días hábiles, pronunciamiento de la DOM (25, 15, 50 o 30 días hábiles) y reclamación ante la SEREMI (40 días hábiles), en días hábiles chilenos con feriados.">
+<meta name="description" content="Calcula gratis los plazos de tu expediente de edificación según la Ley 21.826: admisibilidad de 5 días hábiles, pronunciamiento de la DOM (25, 15, 50 o 30 días hábiles) y reclamación ante la SEREMI (30 días corridos para interponerla; 40 días hábiles para la resolución de la SEREMI), en días hábiles chilenos con feriados.">
 <style>
   :root{
     --ink:#1a2332; --paper:#fafbfc; --card:#ffffff;
@@ -89,7 +89,8 @@
   <div class="badge-row">
     <span class="badge">Admisibilidad: 5 d.h.</span>
     <span class="badge">Pronunciamiento DOM: 15–50 d.h.</span>
-    <span class="badge">Reclamación SEREMI: 40 d.h.</span>
+    <span class="badge">Reclamación ante la SEREMI: 30 días corridos</span>
+    <span class="badge">Resolución de la SEREMI: 40 d.h.</span>
   </div>
 </header>
 
@@ -100,32 +101,27 @@
       <div class="field">
         <label for="tipo">Tipo de trámite</label>
         <select id="tipo">
-          <optgroup label="Permiso de edificación">
-            <option value="25">Permiso de construcción — general (25 d.h.)</option>
-            <option value="15">Permiso con informe favorable de revisor independiente (15 d.h.)</option>
-            <option value="50">Proyecto con carga de ocupación ≥ 1.000 personas (50 d.h.)</option>
-            <option value="30">Carga ≥ 1.000 personas + revisor independiente (30 d.h.)</option>
-          </optgroup>
-          <optgroup label="Obras menores y fusiones">
-            <option value="15_om">Obra menor (15 d.h.)</option>
-            <option value="15_fu">Autorización de fusión (15 d.h.)</option>
-          </optgroup>
-          <option value="rec">Recepción definitiva (usa la característica del proyecto)</option>
+          <option value="permiso_general">Permiso de construcción — general (25 d.h.)</option>
+          <option value="permiso_revisor">Permiso con informe favorable de revisor independiente (15 d.h.)</option>
+          <option value="permiso_carga_mayor">Proyecto con carga de ocupación ≥ 1.000 personas (50 d.h.)</option>
+          <option value="permiso_carga_mayor_revisor">Carga ≥ 1.000 personas + revisor independiente (30 d.h.)</option>
+          <option value="obra_menor">Obra menor (15 d.h.)</option>
+          <option value="fusion">Autorización de fusión (15 d.h.)</option>
+          <option value="recepcion_definitiva">Recepción definitiva (usa la característica del proyecto)</option>
         </select>
         <div class="hint" id="tipoHint" style="display:none;margin-top:8px"></div>
         <div class="hint" id="revisorHint" style="display:none;margin-top:8px;color:var(--warn)"></div>
         <div class="field" id="recField" style="display:none;margin-top:14px;margin-bottom:0">
           <label for="recTipo">Característica del proyecto asociado</label>
           <select id="recTipo">
-            <option value="25">Permiso de construcción — general (25 d.h.)</option>
-            <option value="15">Permiso con informe favorable de revisor independiente (15 d.h.)</option>
-            <option value="50">Proyecto con carga de ocupación ≥ 1.000 personas (50 d.h.)</option>
-            <option value="30">Carga ≥ 1.000 personas + revisor independiente (30 d.h.)</option>
-            <option value="15_om">Obra menor (15 d.h.)</option>
-            <option value="15_fu">Autorización de fusión (15 d.h.)</option>
+            <option value="permiso_general">Permiso de construcción — general (25 d.h.)</option>
+            <option value="permiso_revisor">Permiso con informe favorable de revisor independiente (15 d.h.)</option>
+            <option value="permiso_carga_mayor">Proyecto con carga de ocupación ≥ 1.000 personas (50 d.h.)</option>
+            <option value="permiso_carga_mayor_revisor">Carga ≥ 1.000 personas + revisor independiente (30 d.h.)</option>
+            <option value="obra_menor">Obra menor (15 d.h.)</option>
           </select>
         </div>
-        <div class="aviso-warn" id="avisoEspeciales" style="margin-top:12px;margin-bottom:0;font-size:12.5px">No cubre procedimientos especiales: concesiones (art. 2.2.8), calidades de edificación, IMIV, regularizaciones por art. 5° transitorio (Ley 21.243), entre otros — sus plazos son distintos (DDU 555)</div>
+        <div class="aviso-warn" id="avisoEspeciales" style="margin-top:12px;margin-bottom:0;font-size:12.5px">No cubre procedimientos con reglas propias de plazo: regularizaciones simplificadas (Leyes 20.898 y 20.234), regularización del art. 5° transitorio de la LGUC (DFL 458 de 1975), declaraciones juradas (art. 119 bis LGUC), aprobación de anteproyectos y torres soporte de antenas (DDU 555, tabla 3), cambio de destino (art. 5.1.4 N°4 OGUC), zonas de catástrofe (art. 116 bis D LGUC) e IMIV (art. 172 LGUC). Sus plazos no son los del art. 118 LGUC (DDU 555, tablas 2 y 3, y sección 4)</div>
       </div>
       <div class="field">
         <label for="ingreso">Fecha de ingreso ante la DOM</label>
@@ -151,7 +147,7 @@
     <div class="card" id="resCard"></div>
     <div class="whatsapp" id="ctaBox">
       <b>¿Y después?</b> Gestionar un expediente ante la DOM puede llevar semanas de correos, llamadas a la DOM y planillas Excel que se desactualizan. Estamos construyendo el sistema — aún no está operativo — que registra tus expedientes en un solo pipeline y <b>te avisa automáticamente</b> (WhatsApp o correo) cuando una ventana legal se cierra: vencimiento de admisibilidad, pronunciamiento, silencio administrativo y reclamación.
-      <p class="cta-explicacion" id="ctaExplicacion">Al hacer click se abrirá WhatsApp con un mensaje prellenado hacia el número del desarrollador (+56 9 7501 6114). Una persona responderá manualmente — no hay automatización todavía. Tus datos (tipo de trámite y fecha) viajan en el mensaje.</p>
+      <p class="cta-explicacion" id="ctaExplicacion">Al hacer click se abrirá WhatsApp con un mensaje prellenado hacia el número del desarrollador (+56 9 7501 6114). Una persona responderá manualmente — no hay automatización todavía. Tus datos (tipo de trámite y fecha) viajan en el mensaje. Se envían: el tipo de trámite, la fecha ingresada y la región si la elegiste. No se envía tu nombre ni ningún otro dato.</p>
       <a class="btn" id="ctaBtn" href="#" target="_blank" rel="noopener">Unirme a la lista de espera de alertas →</a>
       <div class="hint">Sin costo por la lista de espera (sistema en construcción). Solo arquitectos y gestores que tramitan habitualmente. ¿No funciona el botón? <a id="ctaDirecto" href="https://wa.me/56975016114" target="_blank" rel="noopener">Abrir WhatsApp directo (sin mensaje prellenado)</a>.</div>
     </div>
@@ -163,7 +159,7 @@
   <div class="card card-tabla">
     <div class="tabla-wrap">
     <table>
-      <thead><tr><th>Materia</th><th>Antes (corridos)</th><th>Ley 21.826 (hábiles)</th></tr></thead>
+      <thead><tr><th>Materia</th><th>Antes (régimen anterior)</th><th>Ley 21.826 (hábiles)</th></tr></thead>
       <tbody>
         <tr><td>Admisibilidad (revisión inicial)</td><td class="antiguo">—</td><td class="num">5 días hábiles</td></tr>
         <tr><td>Permiso de construcción — general</td><td class="antiguo">30 días corridos</td><td class="num">25 d.h.</td></tr>
@@ -172,17 +168,17 @@
         <tr><td>Carga ≥ 1.000 + revisor independiente</td><td class="antiguo">la mitad</td><td class="num">30 d.h.</td></tr>
         <tr><td>Obras menores</td><td class="antiguo">15 días corridos</td><td class="num">15 d.h.</td></tr>
         <tr><td>Autorizaciones de fusión</td><td class="antiguo">sin plazo expreso</td><td class="num">15 d.h.</td></tr>
-        <tr><td>Resolución SEREMI (reclamación)</td><td class="antiguo">40 días corridos (LGUC art. 118 bis letra f anterior)</td><td>40 días hábiles (Ley 21.826, art. 118 bis letra f)</td></tr>
+        <tr><td>Resolución de la SEREMI (reclamación)</td><td>40 días hábiles (LGUC art. 118 bis letra f, régimen anterior)</td><td class="num">40 días hábiles (Ley 21.826, art. 118 bis letra f)</td></tr>
       </tbody>
     </table>
     </div>
   </div>
-  <p class="hint" style="margin-top:12px">Reglas clave: si la DOM <b>no declara la inadmisibilidad dentro de los 5 días hábiles</b>, la solicitud se entiende acogida a trámite. Si vence el plazo de pronunciamiento <b>sin resolución</b>, puedes hacer valer el silencio administrativo negativo mediante presentación expresa ante la DOM (art. 118 inc. 4° LGUC) y reclamar ante la SEREMI de Vivienda y Urbanismo, que debe resolver fundadamente en 40 días hábiles dentro del marco de lo pedido.</p>
+  <p class="hint" style="margin-top:12px">Reglas clave: si la DOM <b>no declara la inadmisibilidad dentro de los 5 días hábiles</b>, la solicitud se entiende acogida a trámite. Si vence el plazo de pronunciamiento <b>sin resolución</b>, puedes hacer valer el silencio administrativo negativo mediante presentación expresa ante la DOM (art. 118 inc. 4° LGUC) e interponer la reclamación ante la SEREMI de Vivienda y Urbanismo, que debe resolverla fundadamente en 40 días hábiles dentro del marco de lo pedido.</p>
 </section>
 
 <footer>
-  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026), LGUC arts. 118, 118 bis y 190, Ley N° 19.880 art. 25, DDU 525 y DDU 555 (2.2, 3.3.1 y tabla 4), y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según leyes vigentes: 2.977 (feriados fijos), 19.668 (traslado al lunes de 29-jun y 12-oct: misma semana si cae mar/mié/jue, semana siguiente si cae viernes, sin traslado sáb/dom/lun), 20.148 (16-jul), 20.299 art. 2 (31-oct: si cae miércoles se traslada al viernes de la misma semana; si cae martes, al viernes de la semana inmediatamente anterior; en otros días queda el 31), 21.357 (día del solsticio de invierno en el hemisferio sur, sin traslado; fechas astronómicas 2026-2035 verificadas en USNO), 20.983 (17-sep si 18-sáb y 19-dom; 2-ene si 1-ene dom), 20.215 art. 35 ter del Código del Trabajo (17-sep si 18-mar y 19-mié; 20-sep si 18-mié y 19-jue) y feriados territoriales: Ley 20.768 (20-ago en Chillán y Chillán Viejo) y Ley 20.663 (7-jun en la Región de Arica y Parinacota). Calendario verificado contra los feriados publicados de 2026 y 2027; solsticios según USNO — Earth's Seasons (aa.usno.navy.mil/api/seasons).</p>
-  <p class="disclaimer">Herramienta informativa gratuita; no constituye asesoría legal. Los plazos se calculan en días hábiles desde el día siguiente al ingreso. La existencia y estado real de tu expediente debe verificarse en la DOM respectiva.</p>
+  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026; <a href="https://www.bcn.cl/leychile/Navegar?idNorma=1225430">BCN idNorma 1225430</a>), LGUC (DFL N° 458 de 1975; <a href="https://www.bcn.cl/leychile/Navegar?idNorma=13560">BCN idNorma 13560</a>, incluido su art. 5° transitorio sobre regularización), Ley N° 20.898 (<a href="https://www.bcn.cl/leychile/Navegar?idNorma=1087285">BCN idNorma 1087285</a>), Ley N° 20.234 (<a href="https://www.bcn.cl/leychile/Navegar?idNorma=268116">BCN idNorma 268116</a>), arts. 118, 118 bis y 190 LGUC, Ley N° 19.880 art. 25, DDU 525 y DDU 555 (2.2, 3.3.1, tablas 2, 3 y 4, y sección 4), y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según leyes vigentes: 2.977 (feriados fijos), 19.668 (traslado al lunes de 29-jun y 12-oct: misma semana si cae mar/mié/jue, semana siguiente si cae viernes, sin traslado sáb/dom/lun), 20.148 (16-jul), 20.299 art. 2 (31-oct: si cae miércoles se traslada al viernes de la misma semana; si cae martes, al viernes de la semana inmediatamente anterior; en otros días queda el 31), 21.357 (día del solsticio de invierno en el hemisferio sur, sin traslado; fechas astronómicas 2026-2035 verificadas en USNO), 20.983 (17-sep si 18-sáb y 19-dom; 2-ene si 1-ene dom), 20.215 art. 35 ter del Código del Trabajo (17-sep si 18-mar y 19-mié; 20-sep si 18-mié y 19-jue) y feriados territoriales: Ley 20.768 (20-ago en Chillán y Chillán Viejo) y Ley 20.663 (7-jun en la Región de Arica y Parinacota). Calendario verificado contra los feriados publicados de 2026 y 2027; solsticios según USNO — Earth's Seasons (aa.usno.navy.mil/api/seasons).</p>
+  <p class="disclaimer">Herramienta informativa gratuita; no constituye asesoría legal. Los plazos de días se calculan desde el día siguiente al ingreso (LGUC art. 190) y, si el vencimiento cae en día inhábil, se prorroga al primer día hábil siguiente (LGUC art. 190 inc. 2). La existencia y estado real de tu expediente debe verificarse en la DOM respectiva.</p>
 </footer>
 
 </div>
@@ -296,15 +292,17 @@ function fechaBonita(iso){
 
 /* ================= LÓGICA PRINCIPAL ================= */
 const PARAMS={
-  "25":   {plazo:25, rec:false, label:"Permiso de construcción general"},
-  "15":   {plazo:15, rec:false, label:"Permiso con revisor independiente"},
-  "50":   {plazo:50, rec:false, label:"Carga ≥ 1.000 personas"},
-  "30":   {plazo:30, rec:false, label:"Carga ≥ 1.000 + revisor independiente"},
-  "15_om":{plazo:15, rec:true,  label:"Obra menor"},
-  "15_fu":{plazo:15, rec:true,  label:"Autorización de fusión"},
-  "rec":  {plazo:25, rec:false, label:"Recepción definitiva",
+  permiso_general:{plazo:25, rec:false, revisor:false, label:"Permiso de construcción general"},
+  permiso_revisor:{plazo:15, rec:false, revisor:true,  label:"Permiso con revisor independiente"},
+  permiso_carga_mayor:{plazo:50, rec:false, revisor:false, label:"Carga ≥ 1.000 personas"},
+  permiso_carga_mayor_revisor:{plazo:30, rec:false, revisor:true,  label:"Carga ≥ 1.000 + revisor independiente"},
+  obra_menor:{plazo:15, rec:true,  revisor:false, label:"Obra menor"},
+  fusion:{plazo:15, rec:true,  revisor:false, label:"Autorización de fusión"},
+  recepcion_definitiva:{plazo:25, rec:false, revisor:false, label:"Recepción definitiva",
            desc:"El plazo de la recepción definitiva sigue al del permiso asociado (art. 118 LGUC): elige la característica del proyecto arriba."}
 };
+/* N3: advertencia única e idéntica en hint del select y en el resultado calculado. */
+const AVISO_REVISOR="El plazo reducido (15/30 d.h.) SOLO aplica si el informe favorable del revisor independiente está acompañado al ingreso del expediente. Si lo obtuviste después, tu plazo es el general. Confirma en tu expediente la fecha del informe antes de confiar en el cálculo reducido";
 let esEjemplo=false;
 let ultimoCalculo=null;
 function fechaHoySantiago(){
@@ -353,7 +351,8 @@ function mostrarResultado(){
   const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   resultado.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"start"});
 }
-function calcular(){
+function calcular(desdeEjemplo){
+  if(!desdeEjemplo) esEjemplo=false;
   const tipoSel=document.getElementById("tipo").value;
   const ingresoRaw=document.getElementById("ingreso").value;
   const territorio=document.getElementById("region").value;
@@ -373,18 +372,19 @@ function calcular(){
     mostrarErrorFecha(campoFecha,msg);
     if(msg){ document.getElementById("resultado").style.display="none"; return; }
   }
-  ultimoCalculo={ejemplo:esEjemplo,tipoSel,recTipo:document.getElementById("recTipo").value,ingresoRaw,region:territorio};
+  ultimoCalculo={ejemplo:esEjemplo,tipoSel,recTipo:document.getElementById("recTipo").value,ingresoRaw,region:territorio,rechazo:false};
   /* C4: los expedientes anteriores a la vigencia NO se calculan con plazos nuevos;
      se muestra el aviso del régimen anterior como bloque inline que reemplaza resultados. */
   if(ingresoRaw<"2026-06-24"){
+    ultimoCalculo.rechazo=true;
     document.getElementById("resCard").innerHTML=`<div class="aviso-warn" style="margin-bottom:0"><b>Tu expediente se ingresó ANTES de la vigencia de la Ley 21.826 (24-06-2026).</b> Los plazos del régimen anterior NO son cubiertos por esta calculadora (DDU 555, 2.2): consulta tu expediente con tu DOM.</div>`;
     mostrarResultado();
     return;
   }
   const ingreso=primerHabil(ingresoRaw,territorio);
   const ingresoInhabil=ingreso!==ingresoRaw;
-  const tipoBase=tipoSel==="rec" ? document.getElementById("recTipo").value : tipoSel;
-  const P=Object.assign({},PARAMS[tipoSel],{plazo:PARAMS[tipoBase].plazo});
+  const tipoBase=tipoSel==="recepcion_definitiva" ? document.getElementById("recTipo").value : tipoSel;
+  const P=Object.assign({},PARAMS[tipoSel],{plazo:PARAMS[tipoBase].plazo,revisor:PARAMS[tipoBase].revisor});
   const fAdm=sumaHabiles(ingreso,5,territorio);          // admisibilidad 5 d.h.
   const fDom=sumaHabiles(ingreso,P.plazo,territorio);    // pronunciamiento
   const terrNombre=territorio&&FERIADOS_TERRITORIALES[territorio]?FERIADOS_TERRITORIALES[territorio].nombre:"";
@@ -394,6 +394,13 @@ function calcular(){
   const avisoInhabil=ingresoInhabil
     ? `<div class="aviso-info">Tu ingreso fue en día inhábil: si la presentación fue electrónica, se entiende realizada el primer día hábil siguiente (Ley 19.880 art. 25) — el cómputo se inicia desde ese día (${fechaBonita(ingreso)}).</div>`
     : "";
+  /* N7: fecha de ingreso futura = proyección hipotética, no expediente real. */
+  const avisoFuturo=ingresoRaw>fechaHoySantiago()
+    ? `<div class="aviso-warn">⚠ Fecha de ingreso FUTURA: este cálculo es una PROYECCIÓN hipotética, no un expediente ingresado</div>`
+    : "";
+  const avisoRevisor=P.revisor
+    ? `<div class="aviso-warn">${AVISO_REVISOR}</div>`
+    : "";
   /* M4: mitigación mínima — avisar si algún vencimiento sale del rango 2026-2035 verificado. */
   const fueraRango=fAdm>"2035-12-31"||fDom>"2035-12-31";
   const avisoRango=fueraRango
@@ -401,6 +408,8 @@ function calcular(){
     : "";
   const html=`
     <div class="aviso-warn">Este cálculo cubre SOLO la primera revisión sin observaciones: si tu expediente recibió un acta de observaciones, el plazo del pronunciamiento ya corrió y el itinerario es distinto (60 días corridos para subsanar — DDU 555, tabla 4)</div>
+    ${avisoFuturo}
+    ${avisoRevisor}
     ${avisoInhabil}
     ${avisoTerritorial}
     ${avisoRango}
@@ -412,35 +421,35 @@ function calcular(){
     </div>
     <div class="etapa">
       <div class="fecha">${fechaBonita(fDom)}</div>
-      <div class="dtexto"><b>Vence el plazo de pronunciamiento de la DOM (${P.plazo} días hábiles)</b><span class="alerta a-ok">SIN RESOLUCIÓN</span>
-      <small>Si hasta esta fecha NO hay resolución ni observaciones, puedes hacer valer el silencio negativo: requiere una presentación expresa ante la DOM manifestando que la solicitud se entienda rechazada (art. 118 inc. 4° LGUC). Si ya hubo resolución expresa o acta de observaciones, este mecanismo no aplica.</small></div>
+      <div class="dtexto"><b>Vence el plazo de pronunciamiento de la DOM (${P.plazo} días hábiles)</b><span class="alerta a-ok">FECHA LÍMITE DE PRONUNCIAMIENTO</span>
+      <small>Si a esta fecha la DOM NO ha emitido permiso ni observaciones (verifica en tu expediente o con la DOM), puedes hacer valer el silencio administrativo negativo mediante presentación expresa ante la DOM manifestando que la solicitud se entienda rechazada (art. 118 inc. 4° LGUC). Si ya hubo resolución expresa, acta de observaciones o permiso, este mecanismo no aplica.</small></div>
     </div>
-    <div class="aviso-info">Los 40 días hábiles de resolución SEREMI corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo</div>
-    <div class="aviso-info">Plazo para interponer reclamo: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación</div>
-    <div class="aviso-info">Si tu expediente quedó en silencio administrativo negativo, tienes 30 días corridos desde esa presentación para reclamar ante la SEREMI (DDU 555, 3.3.1) — este sistema no conoce si ya hiciste la presentación</div>`;
+    <div class="aviso-info">Los 40 días hábiles para la resolución de la SEREMI (reclamación) corren desde el vencimiento de los plazos de informe DOM y alegaciones (art. 118 bis d-f): dependen de hitos reales de tu expediente — este cálculo no puede determinarlo</div>
+    <div class="aviso-info">Plazo para interponer la reclamación ante la SEREMI: 30 días corridos desde la publicación o notificación de la resolución (art. 118 bis a) y 190 LGUC) — este sistema no conoce la fecha de notificación</div>
+    <div class="aviso-info">Si tu expediente quedó en silencio administrativo negativo, tienes 30 días corridos desde esa presentación para interponer la reclamación ante la SEREMI (DDU 555, 3.3.1) — este sistema no conoce si ya hiciste la presentación</div>
+    <div class="aviso-info">Ojo: los plazos del art. 118 bis corren distinto según el momento de EMISIÓN vs NOTIFICACIÓN de la resolución — esta calculadora usa la fecha de ingreso como único hito; los hitos reales pueden desplazar el resultado</div>
+    <div class="aviso-info">Los plazos de días se cuentan desde el día siguiente al ingreso (LGUC art. 190 inc. 1). Si un vencimiento cae en día inhábil, se prorroga al primer día hábil siguiente (LGUC art. 190 inc. 2)</div>`;
   document.getElementById("resCard").innerHTML=html;
   mostrarResultado();
 }
 function usarEjemplo(){
   document.getElementById("ingreso").value=fechaHoySantiago();
   esEjemplo=true;
-  calcular();
+  calcular(true);
 }
 function toggleRec(){
   const tipo=document.getElementById("tipo").value;
   const recTipo=document.getElementById("recTipo").value;
-  document.getElementById("recField").style.display=tipo==="rec"?"block":"none";
+  document.getElementById("recField").style.display=tipo==="recepcion_definitiva"?"block":"none";
   const hint=document.getElementById("tipoHint");
   const desc=PARAMS[tipo]&&PARAMS[tipo].desc;
   hint.textContent=desc||"";
   hint.style.display=desc?"block":"none";
   /* N3: hint del revisor independiente para 15/30 d.h. (directo o vía recepción). */
-  const tipoBase=tipo==="rec"?recTipo:tipo;
+  const tipoBase=tipo==="recepcion_definitiva"?recTipo:tipo;
   const revHint=document.getElementById("revisorHint");
-  const conRevisor=tipoBase==="15"||tipoBase==="30";
-  revHint.textContent=conRevisor
-    ? "El plazo reducido exige que el informe favorable del revisor independiente esté acompañado al ingreso del expediente; un informe posterior no reduce el plazo (DDU 555)"
-    : "";
+  const conRevisor=!!(PARAMS[tipoBase]&&PARAMS[tipoBase].revisor);
+  revHint.textContent=conRevisor?AVISO_REVISOR:"";
   revHint.style.display=conRevisor?"block":"none";
 }
 document.getElementById("tipo").addEventListener("change",toggleRec);
@@ -448,11 +457,11 @@ document.getElementById("recTipo").addEventListener("change",toggleRec);
 toggleRec();
 document.getElementById("calcBtn").addEventListener("click",calcular);
 document.getElementById("ingreso").addEventListener("keydown",e=>{if(e.key==="Enter")calcular();});
-/* M1+M6+M7: cualquier cambio en CUALQUIER campo (incl. región y recepción) invalida el
-   resultado visible, desmarca el ejemplo y resincroniza el CTA. Así editar región o
-   característica nunca convierte el ejemplo en expediente real sin recalcular. */
+/* M1+M6+M7 (oleada 6): editar cualquier campo SOLO invalida el resultado visible y
+   resincroniza el CTA. La bandera esEjemplo se mantiene hasta que el usuario recalcule
+   manualmente (calcular() sin argumentos la limpia); editar región o característica NO
+   borra la marca de ejemplo ni convierte el ejemplo en expediente real. */
 function invalidarAlEditar(){
-  esEjemplo=false;
   ultimoCalculo=null;
   document.getElementById("resultado").style.display="none";
   document.querySelectorAll(".error-fecha").forEach(el=>{
@@ -477,15 +486,18 @@ function ctaURL(){
     ingresoRaw:document.getElementById("ingreso").value,
     region:document.getElementById("region").value
   };
-  const tipoBase=d.tipoSel==="rec"?d.recTipo:d.tipoSel;
+  const tipoBase=d.tipoSel==="recepcion_definitiva"?d.recTipo:d.tipoSel;
   const labelBase=PARAMS[tipoBase]?PARAMS[tipoBase].label:(PARAMS[d.tipoSel]?PARAMS[d.tipoSel].label:d.tipoSel);
-  const label=d.tipoSel==="rec"?`Recepción definitiva (${labelBase})`:labelBase;
+  const label=d.tipoSel==="recepcion_definitiva"?`Recepción definitiva (${labelBase})`:labelBase;
   const territ=d.region&&FERIADOS_TERRITORIALES[d.region]?FERIADOS_TERRITORIALES[d.region].nombre:"";
   const datos=[`tipo de trámite: ${label}`,`fecha de ingreso: ${d.ingresoRaw||"por confirmar"}`];
   if(territ) datos.push(`territorio: ${territ}`);
   const marca=d.ejemplo?" · EJEMPLO — datos de demostración, no es un expediente real":"";
-  /* N14: mensaje neutro; no presupone que el usuario tenga un expediente en curso. */
-  const msg=`Estoy probando la calculadora de plazos Ley 21.826 y quiero unirme a la lista de espera del sistema de alertas. Datos del caso que calculé: (${datos.join("; ")}${marca}).`;
+  /* N14 + N18: mensaje neutro; si el caso no es admisible al cálculo (p. ej. régimen
+     anterior) NO dice «calculé», sino que describe el caso consultado. */
+  const msg=d.rechazo
+    ? `Estoy probando la calculadora de plazos Ley 21.826 y quiero unirme a la lista de espera del sistema de alertas. Datos del caso consultado: (${datos.join("; ")}${marca}).`
+    : `Estoy probando la calculadora de plazos Ley 21.826 y quiero unirme a la lista de espera del sistema de alertas. Datos del caso que calculé: (${datos.join("; ")}${marca}).`;
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
 }
 function refrescarCTA(){

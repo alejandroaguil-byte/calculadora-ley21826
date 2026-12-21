@@ -1,0 +1,30 @@
+Verificación funcional Oleada 6 (confianza / condiciones NO APTO) — Calculadora Ley 21.826
+Fecha: 2026-12-21 · Rama: fix/oleada-6-confianza (base db024d4, oleadas 1-5)
+Nota de base: el ref local `main` apunta a 89d8729 y no contiene las oleadas 3-5; la rama se creó desde el HEAD local db024d4 (fix/oleada-5-transparencia), igual que hizo la oleada 5. No se hizo push ni merge.
+
+=== Tests del motor (sin tocar el motor de feriados) ===
+$ node tests/fechas.test.js
+53 passed, 0 failed
+
+=== Tests funcionales de flujo (nuevo, N10) ===
+$ node tests/flujo.test.js
+40 passed, 0 failed
+Cubre: (a) ingreso 2026-03-15 → aviso de régimen anterior y sin etapas; (b) tipo 15/30 → advertencia del informe al ingreso en el resultado; (c) fila SEREMI régimen anterior dice «40 días hábiles» y sin tachado; (d) footer sin «Ley 21.243» y con URLs BCN; además M3/N6, M7 completa, N2, N3, N4, N5, N7, N8, N11, N18, N19.
+
+=== Simulación local de los pasos run: de .github/workflows/ci.yml ===
+OK  Tests del motor de días hábiles (Ley 21.826)
+OK  Verificar contenido crítico del HTML
+OK  Verificar correcciones oleada jurídica (C1-C6)
+OK  Verificar oleada de feriados (C7-C10)
+OK  Verificar oleada técnica/producto (M1-M9, m1-m4)
+OK  Verificar oleada 4 jurídica (C2, C4, M2, M3, M4, M10, N1-N3)
+OK  Verificar oleada 5 transparencia/producto (M7, M8, N7, N9, N11-N14)
+OK  Verificar oleada 6 confianza (N15-N19, M3, M7, N2-N8, N10-N11)
+OK  Tests funcionales de flujo (N10)
+9 pasos OK, 0 fallidos
+
+=== Verificación primaria BCN (N15 / N16 / N2) ===
+- Ley 21.243 (BCN idNorma=1146901, https://www.bcn.cl/leychile/navegar?idNorma=1146901): «MODIFICA LA LEY Nº 21.230, PARA EXTENDER Y AUMENTAR EL INGRESO FAMILIAR DE EMERGENCIA», D.O. 23-JUN-2020. NO regula regularizaciones de edificaciones. La cita de la oleada 4 era incorrecta y se eliminó del HTML.
+- Art. 5° transitorio sobre regularización de construcciones sin permiso: LGUC, DFL N° 458 de 1975 (BCN idNorma=13560, https://www.bcn.cl/leychile/Navegar?idNorma=13560), «Artículo 5º.- Las construcciones o sus ampliaciones que se hubieren ejecutado sin permiso y que, en su conjunto, no excedan de 60 m2., podrán regularizar su situación dentro del plazo de un año...». Procedimientos simplificados vigentes: Ley 20.898 (BCN idNorma=1087285) y Ley 20.234 (BCN idNorma=268116).
+- N16: art. 118 bis letra f del régimen anterior (texto introducido por Ley 21.718, BCN idNorma=1208743, https://www.bcn.cl/leychile/navegar?idNorma=1208743): «La Secretaría Regional Ministerial deberá resolver fundadamente el o los reclamos en el plazo de cuarenta días hábiles...». Por tanto el régimen anterior SEREMI era 40 días HÁBILES, no corridos.
+- N2: DDU 555 (18-11-2026, https://www.aoa.cl/wp-content/uploads/2026/11/DDU-555-18-de-noviembre-del-2026.pdf), tabla 3: no aplica art. 118 a declaraciones juradas, anteproyectos, torres soporte de antenas, cambio de destino (art. 5.1.4 N°4 OGUC), regularizaciones Leyes 20.898 y 20.234, establecimientos educacionales (Ley 21.040) y zonas de catástrofe (art. 116 bis D LGUC); sección 4: régimen propio del IMIV (art. 172 LGUC). Se eliminaron «concesiones (art. 2.2.8)» (el art. 2.2.8 OGUC regula accesibilidad de espacios públicos, no concesiones) y «calidades de edificación» (no verificable como procedimiento especial de plazo).
