@@ -107,6 +107,15 @@
         <input type="date" id="ingreso">
       </div>
     </div>
+    <div class="field">
+      <label for="region">Región o comuna con feriado territorial (opcional)</label>
+      <select id="region">
+        <option value="">Sin feriado territorial (predeterminado)</option>
+        <option value="arica">Región de Arica y Parinacota — feriado regional 7-jun (Ley 20.663)</option>
+        <option value="chillan">Chillán y Chillán Viejo — feriado 20-ago (Ley 20.768)</option>
+      </select>
+      <div class="hint">Solo estas dos localidades tienen feriado territorial en el cálculo. Si tu trámite está en otra comuna, deja esta opción en «Sin feriado territorial».</div>
+    </div>
     <button class="btn" id="calcBtn">Calcular vencimientos</button>
     <div class="hint" id="hintRapido">Ejemplo rápido: <a href="#" onclick="usarEjemplo();return false">cargar expediente de ejemplo (ingresado hoy)</a></div>
   </div>
@@ -143,7 +152,7 @@
 </section>
 
 <footer>
-  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026), LGUC arts. 118, 118 bis y 190, Ley N° 19.880 art. 25, DDU 525 y DDU 555 (2.2 y 3.3.1), y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según leyes vigentes: 2.977 (feriados fijos), 19.668 (traslado al lunes de 29-jun y 12-oct: misma semana si cae mar/mié/jue, semana siguiente si cae viernes, sin traslado sáb/dom/lun), 20.299 (31-oct fijo), 21.357 (21-jun, sin traslado) y 20.983 (17-sep y 2-ene condicionales). Calendario verificado contra los feriados publicados de 2026 y 2027.</p>
+  <p>Fuentes: Ley N° 21.826 (Diario Oficial 24-06-2026), LGUC arts. 118, 118 bis y 190, Ley N° 19.880 art. 25, DDU 525 y DDU 555 (2.2 y 3.3.1), y análisis jurídico de Cuatrecasas (07-07-2026). Feriados chilenos según leyes vigentes: 2.977 (feriados fijos), 19.668 (traslado al lunes de 29-jun y 12-oct: misma semana si cae mar/mié/jue, semana siguiente si cae viernes, sin traslado sáb/dom/lun), 20.148 (16-jul), 20.299 art. 2 (31-oct: si cae miércoles se traslada al viernes de la misma semana; si cae martes, al viernes de la semana inmediatamente anterior; en otros días queda el 31), 21.357 (día del solsticio de invierno en el hemisferio sur, sin traslado; fechas astronómicas 2026-2035 verificadas en USNO), 20.983 (17-sep si 18-sáb y 19-dom; 2-ene si 1-ene dom), 20.215 art. 35 ter del Código del Trabajo (17-sep si 18-mar y 19-mié; 20-sep si 18-mié y 19-jue) y feriados territoriales: Ley 20.768 (20-ago en Chillán y Chillán Viejo) y Ley 20.663 (7-jun en la Región de Arica y Parinacota). Calendario verificado contra los feriados publicados de 2026 y 2027; solsticios según USNO — Earth's Seasons (aa.usno.navy.mil/api/seasons).</p>
   <p class="disclaimer">Herramienta informativa gratuita; no constituye asesoría legal. Los plazos se calculan en días hábiles desde el día siguiente al ingreso. La existencia y estado real de tu expediente debe verificarse en la DOM respectiva.</p>
 </footer>
 
@@ -156,8 +165,11 @@ const WHATSAPP = "56975016114";
 
 /* ================= FERIADOS CHILENOS ================= */
 /* Normas: Ley 2.977 (feriados fijos), Ley 19.668 (traslado 29-jun y 12-oct),
-   Ley 20.148 (16-jul fijo), Ley 20.299 (31-oct fijo), Ley 21.357 (solsticio de
-   junio, Pueblos Indígenas — sin traslado), Ley 20.983 (17-sep y 2-ene condicionales). */
+   Ley 20.148 (16-jul fijo), Ley 20.299 art. 2 (31-oct con traslado si cae mar/mié),
+   Ley 21.357 (solsticio de junio, Pueblos Indígenas — sin traslado; fecha astronómica),
+   Ley 20.983 (17-sep y 2-ene condicionales), Ley 20.215 art. 35 ter (17-sep y 20-sep
+   condicionales), Ley 20.768 (20-ago Chillán y Chillán Viejo) y Ley 20.663
+   (7-jun Región de Arica y Parinacota). */
 function pascua(y){
   const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),
         g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,
@@ -175,31 +187,75 @@ function trasladoLey19668(y,mes,dia){
   if(w===5) return d(y,mes,dia+3);                   // lunes semana siguiente
   return d(y,mes,dia);                               // lunes, sábado o domingo
 }
-function feriados(y){
+/* Ley 20.299 art. 2 (31-oct, Día Nacional de las Iglesias Evangélicas y Protestantes):
+   si cae miércoles → viernes de la misma semana; si cae martes → viernes de la semana
+   inmediatamente anterior; en cualquier otro día queda fijo el 31. */
+function feriadoLey20299(y){
+  const w=dow(y,10,31);
+  if(w===3) return d(y,10,31+2);  // miércoles → viernes misma semana
+  if(w===2) return d(y,10,31-4);  // martes → viernes semana anterior
+  return d(y,10,31);              // fijo
+}
+/* Ley 21.357: Día Nacional de los Pueblos Indígenas = día del solsticio de invierno
+   del hemisferio sur, SIN traslado. La fecha astronómica cae el 20 o 21 de junio
+   según el año. Tabla verificada en USNO — Earth's Seasons (hora de Chile UTC-4):
+   https://aa.usno.navy.mil/api/seasons?year=YYYY&tz=-4 (solsticio de junio).
+   2026-21, 2027-21, 2028-20, 2029-20, 2030-21, 2031-21, 2032-20, 2033-20,
+   2034-21, 2035-21. */
+const SOLSTICIO_INVIERNO={2026:21,2027:21,2028:20,2029:20,2030:21,2031:21,2032:20,2033:20,2034:21,2035:21};
+function diaSolsticio(y){
+  if(SOLSTICIO_INVIERNO[y]) return SOLSTICIO_INVIERNO[y];
+  // TODO-verificar: año fuera de la tabla verificada (2026-2035); se usa la
+  // convención 21-jun hasta confirmar la fecha astronómica en USNO.
+  return 21;
+}
+/* Feriados territoriales (opcionales). La clave coincide con el value del select#region. */
+const FERIADOS_TERRITORIALES={
+  arica:  {nombre:"Región de Arica y Parinacota (7-jun, Ley 20.663)",   fecha:(y)=>d(y,6,7)},
+  chillan:{nombre:"Chillán y Chillán Viejo (20-ago, Ley 20.768)",      fecha:(y)=>d(y,8,20)}
+};
+function feriados(y,territorio){
   const P=pascua(y), VP=new Date(P.getTime()-2*864e5), VS=new Date(P.getTime()-1*864e5);
   const l=[d(y,1,1),VP,VS,d(y,5,1),d(y,5,21),d(y,7,16),d(y,8,15),d(y,9,18),d(y,9,19),d(y,11,1),d(y,12,8),d(y,12,25)];
   // Ley 19.668: 29-jun (San Pedro y San Pablo) y 12-oct (Encuentro de Dos Mundos)
   l.push(trasladoLey19668(y,6,29),trasladoLey19668(y,10,12));
-  // Ley 21.357: Día Nacional de los Pueblos Indígenas = día del solsticio de invierno,
-  // SIN traslado (2026: dom 21-jun; 2027: lun 21-jun — verificado). El solsticio cae
-  // 20 o 21 de junio según el año: confirmar el calendario oficial cada año (2028+).
-  l.push(d(y,6,21));
-  // Ley 20.299: Día Nacional de las Iglesias Evangélicas — 31-oct fijo, sin traslado
-  l.push(d(y,10,31));
+  // Ley 21.357: Día Nacional de los Pueblos Indígenas = día astronómico del solsticio
+  // de invierno (20 o 21 de junio según el año), SIN traslado.
+  l.push(d(y,6,diaSolsticio(y)));
+  // Ley 20.299 art. 2: 31-oct con traslado a viernes si cae martes o miércoles.
+  l.push(feriadoLey20299(y));
   // Ley 20.983 condicionales:
   // 17-sep feriado sólo si 18-sep es sábado Y 19-sep es domingo
   if(dow(y,9,18)===6&&dow(y,9,19)===0) l.push(d(y,9,17));
   // 2-ene feriado sólo si 1-ene es domingo
   if(dow(y,1,1)===0) l.push(d(y,1,2));
+  // Ley 20.215 art. 35 ter del Código del Trabajo:
+  // si 18-sep es martes y 19-sep miércoles → feriado lunes 17;
+  // si 18-sep es miércoles y 19-sep jueves → feriado viernes 20.
+  if(dow(y,9,18)===2&&dow(y,9,19)===3) l.push(d(y,9,17));
+  if(dow(y,9,18)===3&&dow(y,9,19)===4) l.push(d(y,9,20));
+  // Feriados territoriales: sólo si se seleccionó la región/comuna en el formulario.
+  const terr=FERIADOS_TERRITORIALES[territorio];
+  if(terr) l.push(terr.fecha(y));
   return l.map(x=>x.toISOString().slice(0,10));
 }
 const CACHE_FERIADOS={};
-function feriadosDe(y){ if(!CACHE_FERIADOS[y]) CACHE_FERIADOS[y]=feriados(y); return CACHE_FERIADOS[y]; }
-function esFeriado(iso){ const y=+iso.slice(0,4); return feriadosDe(y).includes(iso)||feriadosDe(y+1).includes(iso)||feriadosDe(y-1).includes(iso); }
-function esHabil(iso){ const dt=new Date(iso+"T00:00:00Z"), dow=dt.getUTCDay(); return dow!==0&&dow!==6&&!esFeriado(iso); }
-function sumaHabiles(isoInicio,n){ // plazos corren desde el día siguiente al ingreso
+function feriadosDe(y,territorio){
+  const k=y+"|"+(territorio||"");
+  if(!CACHE_FERIADOS[k]) CACHE_FERIADOS[k]=feriados(y,territorio);
+  return CACHE_FERIADOS[k];
+}
+function esFeriado(iso,territorio){
+  const y=+iso.slice(0,4);
+  return feriadosDe(y,territorio).includes(iso)||feriadosDe(y+1,territorio).includes(iso)||feriadosDe(y-1,territorio).includes(iso);
+}
+function esHabil(iso,territorio){
+  const dt=new Date(iso+"T00:00:00Z"), dow=dt.getUTCDay();
+  return dow!==0&&dow!==6&&!esFeriado(iso,territorio);
+}
+function sumaHabiles(isoInicio,n,territorio){ // plazos corren desde el día siguiente al ingreso
   let f=new Date(isoInicio+"T00:00:00Z"), rest=n;
-  while(rest>0){ f.setUTCDate(f.getUTCDate()+1); if(esHabil(f.toISOString().slice(0,10))) rest--; }
+  while(rest>0){ f.setUTCDate(f.getUTCDate()+1); if(esHabil(f.toISOString().slice(0,10),territorio)) rest--; }
   return f.toISOString().slice(0,10);
 }
 function fechaBonita(iso){
@@ -219,21 +275,26 @@ const PARAMS={
   "15_fu":{plazo:15, rec:true,  label:"Autorización de fusión"},
   "rec":  {plazo:25, rec:false, label:"Recepción definitiva"}
 };
-function primerHabil(iso){ // Ley 19.880 art. 25: ingreso electrónico en inhábil se entiende realizado el primer día hábil siguiente
+function primerHabil(iso,territorio){ // Ley 19.880 art. 25: ingreso electrónico en inhábil se entiende realizado el primer día hábil siguiente
   let f=new Date(iso+"T00:00:00Z");
-  while(!esHabil(f.toISOString().slice(0,10))) f.setUTCDate(f.getUTCDate()+1);
+  while(!esHabil(f.toISOString().slice(0,10),territorio)) f.setUTCDate(f.getUTCDate()+1);
   return f.toISOString().slice(0,10);
 }
 function calcular(){
   const tipoSel=document.getElementById("tipo").value;
   const ingresoRaw=document.getElementById("ingreso").value;
+  const territorio=document.getElementById("region").value;
   if(!ingresoRaw){ alert("Selecciona la fecha de ingreso del expediente."); return; }
-  const ingreso=primerHabil(ingresoRaw);
+  const ingreso=primerHabil(ingresoRaw,territorio);
   const ingresoInhabil=ingreso!==ingresoRaw;
   const tipoBase=tipoSel==="rec" ? document.getElementById("recTipo").value : tipoSel;
   const P=Object.assign({},PARAMS[tipoSel],{plazo:PARAMS[tipoBase].plazo});
-  const fAdm=sumaHabiles(ingreso,5);          // admisibilidad 5 d.h.
-  const fDom=sumaHabiles(ingreso,P.plazo);    // pronunciamiento
+  const fAdm=sumaHabiles(ingreso,5,territorio);          // admisibilidad 5 d.h.
+  const fDom=sumaHabiles(ingreso,P.plazo,territorio);    // pronunciamiento
+  const terrNombre=territorio&&FERIADOS_TERRITORIALES[territorio]?FERIADOS_TERRITORIALES[territorio].nombre:"";
+  const avisoTerritorial=terrNombre
+    ? `<div class="aviso-info">Cálculo con feriado territorial aplicado: <b>${terrNombre}</b>.</div>`
+    : "";
   const avisoPrevio=ingreso<"2026-06-24"
     ? `<div class="aviso-warn">Tu expediente se ingresó ANTES de la vigencia de la Ley 21.826 (24-06-2026): le aplican los plazos del régimen anterior — esta calculadora solo cubre el régimen nuevo (DDU 555, 2.2)</div>`
     : "";
@@ -243,7 +304,8 @@ function calcular(){
   const html=`
     ${avisoPrevio}
     ${avisoInhabil}
-    <div class="res-head">Expediente: <b>${P.label}</b> · ingresado el <b>${fechaBonita(ingresoRaw)}</b>${ingresoInhabil?` · cómputo desde <b>${fechaBonita(ingreso)}</b>`:""}</div>
+    ${avisoTerritorial}
+    <div class="res-head">Expediente: <b>${P.label}</b> · ingresado el <b>${fechaBonita(ingresoRaw)}</b>${ingresoInhabil?` · cómputo desde <b>${fechaBonita(ingreso)}</b>`:""}${terrNombre?` · territorio: <b>${terrNombre}</b>`:""}</div>
     <div class="etapa">
       <div class="fecha">${fechaBonita(fAdm)}</div>
       <div class="dtexto"><b>Fin del examen de admisibilidad (5 días hábiles)</b><span class="alerta a-warn">VENTANA CRÍTICA</span>

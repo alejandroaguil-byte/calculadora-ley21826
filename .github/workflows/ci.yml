@@ -35,3 +35,17 @@ jobs:
           grep -Fq 'primerHabil' index.html || { echo "FAIL C6: normalización del ingreso ausente"; exit 1; }
           if grep -Fq 'SEREMI debe resolver una reclamación en 40 días hábiles' index.html; then echo "FAIL C1: tercera fila calculada de SEREMI todavía presente"; exit 1; fi
           echo "OK: correcciones jurídicas C1-C6 presentes"
+      - name: Verificar oleada de feriados (C7-C10)
+        run: |
+          grep -Fq 'id="region"' index.html || { echo "FAIL C7: select de region/comuna ausente"; exit 1; }
+          grep -Fq 'Sin feriado territorial (predeterminado)' index.html || { echo "FAIL C7: opción por defecto sin feriado territorial ausente"; exit 1; }
+          grep -Fq 'FERIADOS_TERRITORIALES' index.html || { echo "FAIL C7: tabla de feriados territoriales ausente"; exit 1; }
+          grep -Fq 'Ley 20.663' index.html || { echo "FAIL C7: referencia a Ley 20.663 ausente"; exit 1; }
+          grep -Fq 'Ley 20.768' index.html || { echo "FAIL C7: referencia a Ley 20.768 ausente"; exit 1; }
+          grep -Fq 'Ley 20.215 art. 35 ter' index.html || { echo "FAIL C8: regla Ley 20.215 art. 35 ter ausente"; exit 1; }
+          grep -Fq 'feriadoLey20299' index.html || { echo "FAIL C9: función de traslado Ley 20.299 ausente"; exit 1; }
+          if grep -Fq 'Ley 20.299: Día Nacional de las Iglesias Evangélicas — 31-oct fijo' index.html; then echo "FAIL C9: sigue el comentario de 31-oct fijo sin traslado"; exit 1; fi
+          grep -Fq 'SOLSTICIO_INVIERNO' index.html || { echo "FAIL C10: tabla de solsticios ausente"; exit 1; }
+          grep -Fq '2028:20' index.html || { echo "FAIL C10: solsticio 2028 = 20-jun ausente en la tabla"; exit 1; }
+          grep -Fq 'aa.usno.navy.mil/api/seasons' index.html || { echo "FAIL C10: fuente USNO ausente"; exit 1; }
+          echo "OK: oleada de feriados C7-C10 presente"
