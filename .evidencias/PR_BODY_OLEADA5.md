@@ -40,3 +40,32 @@ Implementa los hallazgos de transparencia y producto que el auditor marca como c
 6. **N12 — contraste de bordes**: primer plano del formulario/tarjeta donde se vean los bordes `#8693a6` de `.card` e inputs (opcional anotación 3.12:1 / 3.01:1).
 7. **N13 — validación consistente**: fecha `2036-01-02` → error inline «Fecha fuera del rango verificado por esta calculadora (2026–2035)» con resultado oculto.
 8. **Regresión opcional**: `2026-06-23` → bloque C4 de pre-vigencia sin etapas; y `25` + `2026-07-01` → 08-07-2026 / 06-08-2026.
+
+## Evidencia visual (9 escenarios, verificación JS + captura; log: verificacion_oleada_5_visual.txt)
+
+**M7 completa:** cambiar región después del ejemplo invalida la bandera — CTA ya no dice EJEMPLO; al recalcular el res-head queda limpio.
+![M7 region](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_M7_region_ejemplo.png)
+
+**M8 completa:** párrafo de explicación en el CTA: mensaje prellenado a +56 9 7501 6114, respuesta humana, sin automatización.
+![M8 explicación](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_M8_explicacion.png)
+
+**N7:** res-head marca "simulación basada en las fechas que ingresaste".
+![N7 simulación](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_N7_simulacion.png)
+
+**N9 móvil:** a 375px scrollWidth=375 (sin overflow horizontal); tabla con wrapper overflow-x:auto (325/560px).
+![N9 móvil](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_N9_movil.png)
+![N9 tabla](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_N9_tabla_scroll.png)
+
+**N11:** aviso de inhábil genérico — "primer día hábil siguiente" con la fecha real calculada (lunes 05-10-2026), sin asumir día.
+![N11 inhábil](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_N11_inhabil.png)
+
+**N12:** bordes de card/inputs con --line-strong #8693a6 → contraste 3.12:1 (≥3:1); --line #d5dbe4 queda solo para separadores (1.39:1).
+![N12 contraste](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_N12_contraste.png)
+
+**N13:** validación única de rango en todos los inputs de fecha — 2040-01-01 rechazado con error inline.
+![N13 validación](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_N13_validacion.png)
+
+**N14:** CTA neutro — decodificado: "Estoy probando la calculadora de plazos Ley 21.826… Datos del caso que calculé: (…)". Sin presuponer expediente en curso.
+![N14 CTA](https://raw.githubusercontent.com/alejandroaguil-byte/calculadora-ley21826/fix/oleada-5-transparencia/.evidencias/o5_N14_cta_neutro.png)
+
+Salvedades registradas por el captador: N12 usa --line-strong para los bordes relevantes (--line queda en separadores); N11 menciona "lunes" solo como parte de la fecha calculada, no como suposición.
